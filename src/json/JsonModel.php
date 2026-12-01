@@ -359,6 +359,13 @@ class JsonModel extends \yii\base\Model
             $locator = static::$_locator;
         }
         $this->_json_object = $json_modelable->getJsonObject($json_path, $id, $locator);
+        if ($id !== null) {
+            // El padre de un hijo todavía no guardado (p.ej. un tabular inline en el
+            // propio alta del padre) no tiene `_json_object`, pero su id ya se conoce
+            // por el path: sin esto, el padre quedaba sin PK/locator (p.ej. `name`)
+            // aunque siga siendo un registro nuevo (`_is_new_record` no cambia aquí)
+            $this->setPrimaryKey($id);
+        }
         if ($this->_json_object !== null) {
             $this->_is_new_record = false;
             $v = $this->_json_object->getValue();
@@ -375,7 +382,6 @@ class JsonModel extends \yii\base\Model
                     }
                 }
             }
-            $this->setPrimaryKey($id);
             $this->afterFind();
         }
         return $this->_json_object;

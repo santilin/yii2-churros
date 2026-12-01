@@ -104,7 +104,7 @@ class DbController extends Controller
 			|| substr($phptype,0,9) == 'mediumint'
 			|| substr($phptype,0,8) == 'smallint') {
 			$phptype = 'integer';
-		} else if (substr($phptype,0,7) == 'decimal') {
+		} else if (substr($phptype,0,7) == 'decimal' || substr($phptype,0,5) == 'float') {
 			$phptype = 'double';
 		} else if (substr($phptype,0,7) == 'varchar' || substr($phptype,0,6) == 'string'
 			|| substr($phptype,0,5) == 'char(' || substr($phptype,0,5) == 'enum('
