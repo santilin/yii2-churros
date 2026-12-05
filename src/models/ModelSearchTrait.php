@@ -18,6 +18,29 @@ trait ModelSearchTrait
 {
 	use ModelTrait;
 
+	/**
+	 * Attributes that load() received with a non-empty value, i.e. the filters
+	 * the user applied (or the saved filters restored into the request params).
+	 * The master scope that linkDetails() assigns to embedded search models
+	 * does not go through load() and must not be recorded here, so grids can
+	 * tell user filters apart from the master record scope
+	 */
+	public array $_user_filter_attributes = [];
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function load($data, $formName = null)
+	{
+		$ret = parent::load($data, $formName);
+		$formName = $formName ?? $this->formName();
+		$this->_user_filter_attributes = array_keys(array_filter(
+			(array) ($data[$formName] ?? []),
+			fn($v) => $v !== '' && $v !== null && $v !== []
+		));
+		return $ret;
+	}
+
 	public function __get($name)
 	{
 		// GridView::renderFilter: needs activeAttribute when related property
