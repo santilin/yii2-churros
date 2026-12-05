@@ -376,11 +376,12 @@ class JsonModel extends \yii\base\Model
                     throw new InvalidConfigException("$v != $id");
                 }
             } else {
-                foreach ($v as $fldname => $fldvalue) {
-                    if ($this->hasAttribute($fldname)) {
-                        $this->__set($fldname, $fldvalue); // prefer attributes over public properties
-                    }
-                }
+                // setAttributes() (no un __set() por campo) para que un setAttributes()
+                // propio de la subclase (p.ej. JsonController_Form, que desenvuelve
+                // 'properties' en '__properties__*') se ejecute también al cargar, no
+                // solo al guardar -- si no, el valor ya guardado nunca llega a esas
+                // propiedades virtuales y el campo nace con su valor por defecto
+                $this->setAttributes($v, false);
             }
             $this->afterFind();
         }
