@@ -127,7 +127,6 @@ abstract class CrudController extends CrudReadOnlyController
 	/**
 	 * Deletes an existing model.
 	 * @param integer $id
-	 * @return mixed
 	 */
 	public function actionDelete($id)
 	{

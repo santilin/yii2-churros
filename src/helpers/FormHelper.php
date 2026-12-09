@@ -815,20 +815,19 @@ ajax;
 			return "";
 		}
 		$attrs = [];
-		if ($make_links) {
-			if ($context) {
-				$route = Yii::$app->controller?->getRoutePrefix() . $model->controllerName() . '/';
-			} else {
-				$route = $context->getRoutePrefix() . $model->controllerName() . '/';
-			}
-		}
 		foreach ($models as $model) {
 			if ($model !== null) {
+				$desc = $model->recordDesc($record_format, 0, $context);
+				if (trim($desc) === '') {
+					continue;
+				}
 				if ($make_links) {
+					$route = ($context ?: Yii::$app->controller)?->getRoutePrefix()
+						. $model->controllerName() . '/';
 					$url = $route . strval($model->getPrimaryKey());
-					$attrs[] = "<a href='$url'>" .  $model->recordDesc($record_format, 0, $context) . "</a>";
+					$attrs[] = "<a href='$url'>" .  $desc . "</a>";
 				} else {
-					$attrs[] = $model->recordDesc($record_format, 0, $context);
+					$attrs[] = $desc;
 				}
 			}
 		}
