@@ -15,14 +15,17 @@ class StaticControl extends \yii\widgets\InputWidget
 	{
 		if ($this->value !== null) {
 			$value = $this->value;
+			if (is_callable($value)) {
+				$value = call_user_func($value, $this->model, $this);
+			}
 		} else if (array_key_exists('value', $this->options)) {
 			$value = $this->options['value'];
 			unset($this->options['value']);
+			if (is_callable($value)) {
+				$value = call_user_func($value, $this->model, $this);
+			}
 		} else {
 			$value = Html::getAttributeValue($this->model, $this->field->attribute);
-		}
-		if (is_callable($value)) {
-			$value = call_user_func($value, $this->model, $this);
 		}
 		if ($this->is_form_control) {
 			Html::addCssClass($this->options, 'form-control readonly');

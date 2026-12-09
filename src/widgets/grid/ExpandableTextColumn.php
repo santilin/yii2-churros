@@ -26,9 +26,8 @@ class ExpandableTextColumn extends DataColumn
 
     protected function renderDataCellContent($model, $key, $index)
     {
-        if ($this->modalTitle === null) {
-            $this->modalTitle = $this->getHeaderCellLabel();
-        }
+        $title = $this->modalTitle ?? $this->getHeaderCellLabel();
+        $title = Html::encode((string)$title);
 
         $text = $this->getDataCellValue($model, $key, $index);
         if ($text === null || (is_string($text) && !trim($text))) {
@@ -36,9 +35,9 @@ class ExpandableTextColumn extends DataColumn
         }
 
         if (is_array($text)) {
-            $text = json_encode($text);
+            $text = json_encode($text, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         } else {
-            $text = trim($text);
+            $text = trim((string)$text);
         }
 
         [$formatType, $flavor] = array_pad(explode(':', $this->textFormat, 2), 2, null);
@@ -52,17 +51,15 @@ class ExpandableTextColumn extends DataColumn
                 $html = HtmlPurifier::process($text);
                 break;
             case 'text':
-                $html = Html::encode($text);
-                break;
             case 'json':
-                $html = $text;
+                $html = nl2br(Html::encode($text));
                 break;
             default:
                 throw new \Exception($formatType . ': format not supported');
         }
 
         if ($this->length > 0) {
-            $cellKey = $index . '_' . $this->attribute;
+            $cellKey = preg_replace('/[^a-zA-Z0-9_]/', '_', (string)$index . '_' . (string)$this->attribute);
             $truncated = StringHelper::truncate($text, $this->length, '…', null, true);
 
             $modalHtml = Html::tag('div', $html, $this->modalBodyOptions);
@@ -73,9 +70,9 @@ class ExpandableTextColumn extends DataColumn
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
     <div class="modal-content">
       <div class="modal-header bg-secondary text-white d-flex justify-content-between align-items-center">
-        <h5 class="modal-title mb-0" id="{$modalId}_title">{$this->modalTitle}</h5>
+        <h5 class="modal-title mb-0" id="{$modalId}_title">{$title}</h5>
         <div class="d-flex align-items-center">
-          <button type="button" class="btn btn-primary btn-sm me-2" id="copyBtn_$cellKey" title="Copy">
+          <button type="button" class="btn btn-primary btn-sm me-2" id="copyBtn_{$cellKey}" title="Copy">
             <i class="far fa-clipboard"></i>
           </button>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -86,44 +83,27 @@ class ExpandableTextColumn extends DataColumn
   </div>
 </div>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-  const btn = document.getElementById('copyBtn_$cellKey');
-  if (btn) {
-    btn.addEventListener('click', async () => {
-      const content = document.querySelector('#{$modalId} .modal-body').innerText.trim();
-      async function copyToClipboard(text) {
-        // Primary (modern) method
-        if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
-          try {
-            await navigator.clipboard.writeText(text);
-            console.log('Copied via navigator.clipboard');
-            return;
-          } catch (e) {
-            console.warn('navigator.clipboard failed, fallback triggered', e);
-          }
-        }
-        // Fallback for HTTP, Safari, or unsupported environments
-        const textArea = document.createElement('textarea');
-        textArea.value = text;
-        textArea.style.position = 'fixed';
-        textArea.style.left = '-999999px';
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-        try {
-          document.execCommand('copy');
-          console.log('Copied via execCommand');
-        } catch (err) {
-          console.error('Copy failed:', err);
-        } finally {
-          document.body.removeChild(textArea);
-        }
-      }
-
-      copyToClipboard(content);
-    });
-  }
-});
+(function(){
+  const btn = document.getElementById('copyBtn_{$cellKey}');
+  if (!btn) { return; }
+  btn.addEventListener('click', async () => {
+    const modal = document.getElementById('{$modalId}');
+    if (!modal) { return; }
+    const content = modal.querySelector('.modal-body').innerText.trim();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(content); return; } catch (e) {}
+    }
+    const textArea = document.createElement('textarea');
+    textArea.value = content;
+    textArea.style.position = 'fixed';
+    textArea.style.left = '-999999px';
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    try { document.execCommand('copy'); } catch (err) {}
+    document.body.removeChild(textArea);
+  });
+})();
 </script>
 MODAL;
 

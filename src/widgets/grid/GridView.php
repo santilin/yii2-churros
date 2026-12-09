@@ -119,41 +119,13 @@ class GridView extends SimpleGridView
     {
 		$save_filter_model = null;
 		if ($this->filterModel && $this->dataProvider->getCount() <= 1) {
-			// Do not show the filter row if there are no filtered values
-			$has_filters = false;
- 			$filter_attrs = $this->filterModel->activeAttributes();
-			foreach ($this->columns as $kc => $column) {
-				$gc = get_class($column);
-				if ($column instanceof \yii\grid\ActionColumn) {
-					continue;
-				}
-				if ($column->filterAttribute) {
-					$kc = $column->filterAttribute;
-				}
-				if (in_array($kc, $filter_attrs)) {
-					unset($filter_attrs[$kc]);
-				}
-				if (!$column->visible) {
-					continue;
-				}
-				if (in_array($kc, $filter_attrs)) {
-					$v = $this->filterModel->__get($kc);
-					if (!empty($v)) {
-						$has_filters = true;
-						break;
-					}
-				}
-				if (!$has_filters) {
-					foreach ($filter_attrs as $fa) {
-						$v = $this->filterModel->__get($fa);
-						if (!empty($v)) {
-							$has_filters = true;
-							break;
-						}
-					}
-				}
-			}
- 			if (!$has_filters) {
+			// Do not show the filter row if the user has not applied any filter.
+			// Churros search models record in load() which attributes the user
+			// filtered by, so the master scope that linkDetails() assigns to
+			// embedded search models (and any related record resolved through
+			// it) does not count as a user filter
+			if (property_exists($this->filterModel, '_user_filter_attributes')
+				&& empty($this->filterModel->_user_filter_attributes)) {
 				$this->showFilterRow = false;
 			}
 		}

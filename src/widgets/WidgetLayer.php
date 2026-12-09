@@ -73,6 +73,15 @@ class WidgetLayer
 		if ($type === 'fields' && is_array($widgets_layout_for_children)) {
 			unset($widgets_layout_for_children['htmlOptions']);
 		}
+		// 'horizontal' es un layout de FORMULARIO (bootstrap), no de fila: no
+		// tiene entrada en widget_layout_horiz_config. ActiveFormTrait lo
+		// convierte a '1col' al generar el layout; se normaliza igual aquí para
+		// que no llegue a las búsquedas en el config (p.ej. RecordView lo trae
+		// de serie y las plantillas de formularios de búsqueda lo emiten en sus
+		// filas)
+		if ($form_layout === 'horizontal') {
+			$form_layout = '1col';
+		}
 		$ret = $this->layoutWidgets($widgets_layout_for_children, [
 			'size' => $size,
 			'style' => $style,
@@ -145,6 +154,13 @@ class WidgetLayer
 		// ActiveFormTrait) es un valor de otro espacio de nombres sin relación con
 		// esta fila.
 		$layout_row_layout = $layout_row['layout'] ?? $parentOptions['row_layout'] ?? '1col';
+		// Las filas con layout 'horizontal' (lo emiten las plantillas de
+		// formularios de búsqueda) no tienen entrada en el config: se
+		// comportan como '1col', igual que hace ActiveFormTrait con el
+		// layout de formulario
+		if ($layout_row_layout === 'horizontal') {
+			$layout_row_layout = '1col';
+		}
 		if ($layout_row_type === 'container') { // deprecated
 			throw new \Exception("deprecated `container` type: use one of 'tabs', 'accordion', 'details', 'rows', 'cols', 'collapsable");
 		}
