@@ -9,7 +9,7 @@ use santilin\churros\helpers\FormHelper;
 class SearchInput extends \yii\bootstrap5\InputWidget
 {
  	public string $type = 'string';
-	public ?string $formName;
+	public ?string $formName = null;
 	public array $dropDownValues = [];
 	public bool $multiple = false;
 
@@ -24,7 +24,7 @@ class SearchInput extends \yii\bootstrap5\InputWidget
 		$ret = '';
 		$scope = $this->formName ?? $this->model->formName();
 		// $this->model is a ModelSearchTrait
-		$value = $this->model->$attribute;
+		$value = $this->model->getAttribute($attribute);
 		if (is_array($value) && isset($value['op']) && isset($value['v'])) {
 			$inputValue = $value['v'];
 		} else {
@@ -37,7 +37,7 @@ class SearchInput extends \yii\bootstrap5\InputWidget
 			if (isset($value['v'])) {
 				if (is_array($value['v'])) {
 					foreach ($value['v'] as $k => $v) {
-						if ($v && $v[0] == "'") {
+						if ((is_string($v) || is_array($v)) && $v[0] === "'") {
 							$value['v'][$k] = intval(substr($v,1,-1));;
 						}
 					}

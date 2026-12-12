@@ -4,14 +4,14 @@ namespace santilin\churros;
 
 use Yii;
 use yii\helpers\{ArrayHelper,Html,StringHelper,Url};
-use santilin\churros\helpers\FormHelper;
+use santilin\churros\helpers\{AppHelper, FormHelper};
 
 trait ControllerTrait
 {
 	static public function getModelName(bool $short = false): string
 	{
 		if ($short) {
-			return StringHelper::lastWord($this->_model_name, '\\');
+			return AppHelper::lastWord($this->_model_name, '\\');
 		} else {
 			return $this->_model_name;
 		}

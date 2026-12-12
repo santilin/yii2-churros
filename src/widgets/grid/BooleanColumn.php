@@ -55,7 +55,7 @@ class BooleanColumn extends DataColumn
 				$error = '';
 			}
 			$options = array_merge(['prompt' => Yii::t('churros', 'All')], $this->filterInputOptions);
-			if ($model->{$this->attribute} === '') {
+			if ($model->getAttribute(attribute) === '') {
 				$options['value'] = null; // Select 'All'
 			}
 			return Html::activeDropDownList($model, $this->attribute, [

@@ -68,7 +68,7 @@ JS;
 		$options_of_input['id'] = "_search_box_$id";
 		if ($this->options['readonly']??false) { // es readonly
 			$ret = Html::activeHiddenInput($this->model, $this->attribute);
-			$v = $this->model->{$this->attribute};
+			$v = $this->model->getAttribite($this->attribute);
 			$options_of_input['value'] = $this->items[$v];
 			$options_of_input['name'] = 'sb_' . Html::getInputName($this->model, $this->attribute);
 			unset($options_of_input['autofocus']);

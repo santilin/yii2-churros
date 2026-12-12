@@ -8,7 +8,7 @@
 namespace santilin\churros\widgets;
 
 use Yii;
-use yii\helpers\Html;
+use yii\helpers\{FormatConverter, Html};
 use yii\base\InvalidConfigException;
 use yii\web\View;
 use yii\widgets\MaskedInput;
@@ -17,12 +17,12 @@ use santilin\churros\widgets\{DateFormatterAsset};
 
 class QuickDateTimeInput extends MaskedInput
 {
-	public $format;
-	public $saveFormat;
-	public $errorMessage;
-	public $datetype;
+	public ?string $format = null;
+	public ?string $saveFormat = null;
+	public ?string $errorMessage = null;
+	public ?string $datetype = null;
 	public $defaultTimes = null;
-	private $js_error_message;
+	private ?string $js_error_message = null;
 	protected $orig_id; // lo usa DateTimeActivatableInput
 
 	public function init()
@@ -44,10 +44,10 @@ class QuickDateTimeInput extends MaskedInput
 			$this->defaultTimes = $dft;
 		}
 		parent::init();
-		if (!$this->datetype) {
+		if ($this->datetype === null) {
 			$this->datetype = YADTC::guessTypeFromFormat($this->format);
 		}
-		if ($this->errorMessage == null) {
+		if ($this->errorMessage === null) {
 			switch ($this->datetype) {
 			case 'date':
 				$this->errorMessage = Yii::t('churros', "La fecha no es válida");
@@ -154,7 +154,7 @@ class QuickDateTimeInput extends MaskedInput
 				$value = Html::getAttributeValue($this->model, $this->attribute);
 				if(!empty($value)) {
 					$parsed_date = YADTC::createFromFormat($this->saveFormat, $value);
-					if ($parsed_date == null) {
+					if ($parsed_date === null) {
 						switch ($this->datetype) {
 							case 'date':
 							case 'time':
@@ -165,7 +165,7 @@ class QuickDateTimeInput extends MaskedInput
 								break;
 						}
 					}
-					if ($parsed_date != null) {
+					if ($parsed_date !== null) {
 						$value = $parsed_date->format($this->format);
 					}
 				}
@@ -228,7 +228,7 @@ EOF;
     {
         if (strncmp($format, 'php:', 4) === 0) {
             return substr($format, 4);
-        } elseif ($format != '') {
+        } elseif ($format !== '') {
             return FormatConverter::convertDateIcuToPhp($format, $type);
         } else {
             throw new InvalidConfigException("Error parsing '{$type}' format.");

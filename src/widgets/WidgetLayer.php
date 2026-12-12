@@ -131,7 +131,7 @@ class WidgetLayer
 					}
 					return $ret;
 				}
-			} else if (count($layout_row) == 1) {
+			} else if (count($layout_row) === 1) {
 				$ret .= '<!--' . array_key_first($layout_row) . "-->\n";
 				$layout_row = reset($layout_row);
 			} else {
@@ -165,7 +165,7 @@ class WidgetLayer
 			throw new \Exception("deprecated `container` type: use one of 'tabs', 'accordion', 'details', 'rows', 'cols', 'collapsable");
 		}
 		$container_styles = ['tabs', 'accordion', 'details', 'rows', 'cols', 'collapsable'];
-		$is_container = in_array($layout_row_type, $container_styles);
+		$is_container = in_array($layout_row_type, $container_styles, true);
 		if ($is_container && empty($layout_row['style'])) {
 			$layout_row_style = $layout_row_type;
 		} else {
@@ -207,7 +207,7 @@ class WidgetLayer
 								'content' => $tab_content
 							];
 						}
-						if (($tab_content['active']??false) == true) {
+						if ( ($tab_content['active'] ?? false) === true) {
 							$has_active = true;
 						}
 						$tab_items[] = [
@@ -287,9 +287,11 @@ js;
 					}
 					$summary_content = ArrayHelper::getValue($layout_row, 'summary', []);
 					$details_content = ArrayHelper::getValue($layout_row, 'content', []);
-					$is_open = ArrayHelper::getValue($layout_row, 'open', false);
+					$is_open = boolval(ArrayHelper::getValue($layout_row, 'open', false));
 					$title = ArrayHelper::getValue($layout_row, 'title', '');
-					$ret .= Html::beginTag('details', $is_open ? ['open' => 'open', 'layout-details-card' => true] : ['layout-details-card' => true]);
+					$ret .= Html::beginTag('details', $is_open
+						? ['open' => 'open', 'layout-details-card' => true]
+						: ['layout-details-card' => true]);
 				if (!empty($summary_content) || !empty($title)) {
 					$summary_header = '';
 					if (!empty($title)) {
@@ -384,7 +386,7 @@ js;
 					}
 					break;
 				case 'collapsable':
-					$toggle_id = ArrayHelper::getValue($layout_row, 'toggle-id', '');
+					$toggle_id = strval(ArrayHelper::getValue($layout_row, 'toggle-id', ''));
 					$button_label = ArrayHelper::getValue($layout_row, 'button-label', '+');
 					$button_options = ArrayHelper::getValue($layout_row, 'button-options', []);
 					Html::addCssClass($button_options, ['btn', 'btn-sm', 'btn-link', 'text-secondary', 'p-0', 'me-1']);
@@ -485,7 +487,7 @@ js;
 										$widget_layout = 'large';
 										break;
 								}
-							} else if ($layout_row['size'] === 'medium' || ($cols >= 3 && $layout_row_layout != 'inline')) {
+							} else if ($layout_row['size'] === 'medium' || ($cols >= 3 && $layout_row_layout !== 'inline')) {
 								switch ($widget_layout) {
 									case 'short':
 										$widget_layout = 'medium';
@@ -500,7 +502,7 @@ js;
 								// Handle 'fill' layout - break out of parent column to span full width
 								if ($widget_layout === 'fill') {
 									// Close parent column if open
-									while ($this->lastWasCol() && $open_divs == 0) {
+									while ($this->lastWasCol() && $open_divs === 0) {
 										$fs .= '</div>';
 										$this->removeLast();
 									}
@@ -535,7 +537,7 @@ js;
 						} else if (is_array($widget)) { // Recordview attribute
 							$widget_layout = $widget['layout']??'large';
 							/// @todo refactor
-							if ($layout_row['size'] == 'small') {
+							if ($layout_row['size'] === 'small') {
 								switch ($widget_layout) {
 									case 'short':
 										$widget_layout = 'medium';
@@ -544,7 +546,7 @@ js;
 										$widget_layout = 'large';
 										break;
 								}
-							} else if ($layout_row['size'] == 'medium') {
+							} else if ($layout_row['size'] === 'medium') {
 								switch ($widget_layout) {
 									case 'short':
 										$widget_layout = 'medium';
@@ -554,7 +556,7 @@ js;
 										break;
 								}
 							}
-							$col_classes = $this->columnClasses($widget_layout == 'full' ? 1 : $cols);
+							$col_classes = $this->columnClasses($widget_layout === 'full' ? 1 : $cols);
 							$fs .=  "<div class=\"$col_classes\">";
 							$open_divs++;
 							$fs .= "<div class=\"row align-items-center\">";
@@ -686,12 +688,12 @@ js;
 			case 'grid':
 			case 'rows':
 			case 'grid-nolabels':
-				if ($row_style == 'grid-nolabels') {
+				if ($row_style === 'grid-nolabels') {
 					$widget_layout = 'full';
 				}
-				if ('static' == $widget_layout) {
+				if ('static' === $widget_layout) {
 					$classes = $this->widget_layout_horiz_config['static']['horizontalCssClasses'];
-				} else if ('inline' == $layout_of_row) {
+				} else if ('inline' === $layout_of_row) {
 					$classes = $this->widget_layout_horiz_config['inline']['horizontalCssClasses'];
 				} else {
 					$classes = $this->widget_layout_horiz_config[$layout_of_row][$widget_layout]['horizontalCssClasses'];
@@ -699,7 +701,7 @@ js;
 				if (!empty($widget->horizontalCssClasses)) {
 					$classes = array_merge_recursive($classes, $widget->horizontalCssClasses);
 				}
-				if ($row_style == 'grid-nolabels') {
+				if ($row_style === 'grid-nolabels') {
 					$widget->enableLabel = false;
 					$widget->labelOptions = [ 'class' => 'd-none' ];
 					$classes[] = 'no-label';
@@ -755,16 +757,16 @@ js;
 			case 'grid':
 			case 'grid-nolabels':
 			case 'rows':
-				if ($widget_layout == 'checkbox') {
+				if ($widget_layout === 'checkbox') {
 					$widget_layout = 'large';
 				}
-				if ('static' == $widget_layout) {
+				if ('static' === $widget_layout) {
 					$classes = $this->widget_layout_horiz_config['static']['horizontalCssClasses'];
-				} else if ($layout_of_row == 'inline') {
+				} else if ($layout_of_row === 'inline') {
 					$classes = [];
 				} else {
 					$classes = $this->widget_layout_horiz_config[$layout_of_row][$widget_layout]['horizontalCssClasses'];
-					if ($row_style == 'grid-nolabels') {
+					if ($row_style === 'grid-nolabels') {
 						$classes['labelOptions']['class'] = 'd-none';
 						$classes['wrapper'][] = 'no-label';
 					} else {
@@ -844,7 +846,7 @@ html;
     protected function layoutAjaxContent(array $layout_row, string $layout_of_row): string
     {
         $url = ArrayHelper::getValue($layout_row, 'content');
-        if (!$url) {
+        if (trim($url) !== '') {
             Yii::error("AJAX row type requires the URL as 'content'");
             return Html::tag('div', 'Missing URL for AJAX content', ['class' => 'alert alert-danger']);
         }
@@ -857,7 +859,7 @@ html;
 
 
         // Ensure URL is absolute
-        if (is_array($url) && $title) {
+        if (is_array($url) && trim($title) !== '') {
 			$url['title'] = $title;
 		}
         $url = Url::to($url);
@@ -1000,7 +1002,7 @@ JS;
 	}
 	private function noLast()
 	{
-		return count($this->row_col) == 0;
+		return count($this->row_col) === 0;
 	}
 
 } // form

@@ -1,0 +1,34 @@
+includes:
+    - phar://phpstan.phar/conf/bleedingEdge.neon
+parameters:
+    tmpDir: %currentWorkingDirectory%/runtime/phpstan
+    level: 0
+
+    scanFiles:
+        - stubs/Yii.stub
+
+    paths:
+        - src
+    excludePaths:
+        - runtime
+
+    checkImplicitMixed: true
+    checkBenevolentUnionTypes: true
+    checkUninitializedProperties: true
+    checkTooWideReturnTypesInProtectedAndPublicMethods: true
+    reportAnyTypeWideningInVarTag: true
+    reportPossiblyNonexistentConstantArrayOffset: true
+    reportPossiblyNonexistentGeneralArrayOffset: true
+    checkMissingVarTagTypehint: false
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        - '#Class [a-zA-Z_]+ uses unknown trait _generated\\[a-zA-Z_]+TesterActions\.#'
+        - '#Call to an undefined method yii\\.*#'
+        - '#Access to an undefined property yii\\.*#'
+        - '#Class yii\\.* not found#'
+        - identifiers:
+              - arrayFilter.strict
+              - variable.implicitArray
+              - ternary.shortNotAllowed
+              - empty.notAllowed

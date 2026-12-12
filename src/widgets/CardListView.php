@@ -6,7 +6,7 @@
  */
 namespace santilin\churros\widgets;
 
-use yii;
+use Yii;
 use yii\helpers\{ArrayHelper,Html};
 use yii\widgets\ListView;
 use santilin\churros\widgets\ChurrosAsset;

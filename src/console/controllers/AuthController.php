@@ -36,7 +36,7 @@ class AuthController extends Controller
 	 */
 	public bool $force = false;
 	/** @var string Output format for list-role-tree: 'simple' or 'details' */
-	public string $format = 'simple';
+	public string $format = 'tree';
 
     public function options($actionID)
     {
@@ -327,12 +327,13 @@ class AuthController extends Controller
 		// Controller '-owner' permissions: view-owner/index-owner/
 		// update-owner/delete-owner.
 		// They are only created for the actions that the controller declares in
-		// `perms`, and hang from the corresponding '-owner' MODULE role
-		// (viewer-owner/editor-owner/deleter-owner): neither from the model role
-		// nor from any role of the base chain. Each one also contains its
-		// same-named base permission (view-owner contains view, and so on), so
-		// that a user with ...view-owner also passes a plain can('...view')
-		// check; see the note where the base permissions are distributed.
+		// `perms`, and hang from the corresponding '-owner' model role
+		// (<module>.<Model>.viewer-owner/editor-owner/deleter-owner). The model
+		// owner role is already a child of the module owner role, so the module
+		// owner role inherits them too. Each one also contains its same-named
+		// base permission (view-owner contains view, and so on), so that a user
+		// with ...view-owner also passes a plain can('...view') check; see the
+		// note where the base permissions are distributed.
 		// `index-owner` is the one used by createSearchModel() to list only the
 		// user's own records (CrudController's CREATE_SEARCH_MODEL.OWNERACCESS).
 		$declared_perms = [];
@@ -352,6 +353,10 @@ class AuthController extends Controller
 			if ($owner === null || !array_intersect($actions, $declared_perms)) {
 				continue;
 			}
+			$model_owner = $auth->getRole(str_replace('.', ".{$model_name}.", $owner->name));
+			if ($model_owner === null) {
+				$model_owner = $owner;
+			}
 			$permission = AuthHelper::createOrUpdatePermission(
 				$model_perm_name . '.' . $owner_perm,
 				Yii::t('churros', '{module}: {model}: {perm} (own records only)', [
@@ -360,11 +365,11 @@ class AuthController extends Controller
 				]), true, $auth);
 			unset($all_items[$permission->name]);
 			AuthHelper::flushMessages($this->verbose);
-			if (!$auth->hasChild($owner, $permission)) {
-				$auth->addChild($owner, $permission);
-				echo "+ Permission '{$permission->name}' added to role '{$owner->name}'\n";
+			if (!$auth->hasChild($model_owner, $permission)) {
+				$auth->addChild($model_owner, $permission);
+				echo "+ Permission '{$permission->name}' added to role '{$model_owner->name}'\n";
 			} elseif ($this->verbose) {
-				echo "= Permission '{$permission->name}' already exists in role {$owner->name}\n";
+				echo "= Permission '{$permission->name}' already exists in role {$model_owner->name}\n";
 			}
 		}
 
@@ -753,7 +758,7 @@ class AuthController extends Controller
 					}
 				}
 			} else {
-				echo "Unused items:" . join(', ', array_keys($all_items)) . "\n";
+				echo "Unused items: '" . join("', '", array_keys($all_items)) . "'\n";
 			}
 		}
 	}
@@ -922,7 +927,7 @@ class AuthController extends Controller
 			} else if (empty($directRoleNames)) {
 				$this->stdout("- ". $role. "\n");
 			}
-		} else if ($this->format === 'tree') {
+		} elseif ($this->format === '' || $this->format === 'tree') {
 			$this->stdout("Role: {$roleItem->name}\n", Console::FG_YELLOW);
 			$this->stdout("Description: {$roleItem->description}\n\n");
 
@@ -962,7 +967,7 @@ class AuthController extends Controller
 			}
 			return 0;
 		} else {
-			$this->stderr("Unknown format '{$this->format}'. Use 'simple' or 'details'.\n");
+			$this->stderr("Unknown format '{$this->format}'. Use 'simple' or 'tree'.\n");
 			return 1;
 		}
 	}

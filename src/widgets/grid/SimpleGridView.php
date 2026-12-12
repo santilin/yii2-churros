@@ -60,7 +60,7 @@ class SimpleGridView extends \yii\grid\GridView
 				'prevPageLabel' => '<',
 			];
 		}
-		if ($this->output != 'Screen') {
+		if ($this->output !== 'Screen') {
 			$config['dataProvider']->pagination = false;
 		}
 		if (empty($config['dataColumnClass'])) {
@@ -92,13 +92,13 @@ class SimpleGridView extends \yii\grid\GridView
 				$column['summary'] = $column['pageSummaryFunc'];
 				unset($column['pageSummaryFunc']);
  			}
- 			if (!empty($column['summary']) && !in_array(strtolower($column['summary']), self::SUMMARY_FUNCTIONS)) {
+ 			if (!empty($column['summary']) && !in_array(strtolower($column['summary']), self::SUMMARY_FUNCTIONS, true)) {
 				throw new InvalidConfigException($column['summary'] . ': invalid summary function');
 			}
 		}
 		parent::init();
 		$this->processCombinedColumns();
-		if (count($this->groups) != 0 || $this->totalsRow) {
+		if (count($this->groups) !== 0 || $this->totalsRow) {
 			$this->beforeRow = function($model, $key, $index, $grid) {
 				$this->updateRowData($model, $key, $index);
 				return $grid->groupHeader($model, $key, $index, $grid);
@@ -185,7 +185,7 @@ class SimpleGridView extends \yii\grid\GridView
 	public function renderTableRow($model, $key, $index)
 	{
 		$this->savedRowData = $this->updateRowData($model, $key, $index);
-		if (($this->onlySummary && count($this->groups) == 0) || !$this->onlySummary) {
+		if (($this->onlySummary && count($this->groups) === 0) || !$this->onlySummary) {
 			return parent::renderTableRow($model, $key, $index);
 		} else {
 			return null;
@@ -242,7 +242,7 @@ class SimpleGridView extends \yii\grid\GridView
 				$this->summaryValues[$kc] += $value;
 				break;
 			case 'distinct_sum':
-				if (!in_array($value, $this->summaryValues[$kc])) {
+				if (!in_array($value, $this->summaryValues[$kc], true)) {
 					$this->summaryValues[$kc] += $value;
 				}
 				break;
@@ -250,7 +250,7 @@ class SimpleGridView extends \yii\grid\GridView
 				$this->summaryValues[$kc] ++;
 				break;
 			case 'distinct_count':
-				if (!in_array($value, $this->summaryValues[$kc])) {
+				if (!in_array($value, $this->summaryValues[$kc], true)) {
 					$this->summaryValues[$kc] += $value;
 				}
 				break;
@@ -259,20 +259,20 @@ class SimpleGridView extends \yii\grid\GridView
 				$this->summaryValues[$kc][1] ++;
 				break;
 			case 'distinct_avg':
-				if (!in_array($value, $this->summaryValues[$kc])) {
+				if (!in_array($value, $this->summaryValues[$kc], true)) {
 					$this->summaryValues[$kc][0] += $value;
 					$this->summaryValues[$kc][1] ++;
 				}
 				break;
 			case 'max':
-				if ($this->summaryValues[$kc] == null) {
+				if ($this->summaryValues[$kc] === null) {
 					$this->summaryValues[$kc] = $value;
 				} else if ($this->summaryValues[$kc] < $value) {
 					$this->summaryValues[$kc] = $value;
 				}
 				break;
 			case 'min':
-				if ($this->summaryValues[$kc] == null) {
+				if ($this->summaryValues[$kc] === null) {
 					$this->summaryValues[$kc] = $value;
 				} else if ($this->summaryValues[$kc] > $value) {
 					$this->summaryValues[$kc] = $value;
@@ -282,7 +282,7 @@ class SimpleGridView extends \yii\grid\GridView
 				$this->summaryValues[$kc][] = $value;
 				break;
 			case 'distinct_concat':
-				if (!in_array($value, $this->summaryValues[$kc])) {
+				if (!in_array($value, $this->summaryValues[$kc], true)) {
 					$this->summaryValues[$kc][] = $value;
 				}
 				break;
@@ -447,8 +447,8 @@ class SimpleGridView extends \yii\grid\GridView
 			}
 			if (isset($summary_columns[$kc])) {
 				$value = 0.0;
-				if ($summary_columns[$kc] == 'f_avg') {
-					if ($this->summaryValues[$kc][1] != 0) {
+				if ($summary_columns[$kc] === 'f_avg') {
+					if ($this->summaryValues[$kc][1] !== 0) {
 						$value = $this->summaryValues[$kc][0] / $this->summaryValues[$kc][1];
 					}
 				} else {
@@ -526,7 +526,7 @@ class SimpleGridView extends \yii\grid\GridView
 				}
 				if (array_key_exists($fldname, $format_fields)) {
 					$col['format'] = $format_fields[$fldname];
-					if ($col['format'] == 'percent') {
+					if ($col['format'] === 'percent') {
 						$col['type'] = 'float';
 					}
 				}

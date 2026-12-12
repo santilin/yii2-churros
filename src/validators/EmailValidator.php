@@ -1,7 +1,7 @@
 <?php
 namespace santilin\churros\validators;
 
-use yii;
+use Yii;
 use yii\helpers\Json;
 use yii\validators\ValidationAsset;
 

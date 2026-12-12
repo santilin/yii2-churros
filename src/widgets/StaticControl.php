@@ -32,7 +32,7 @@ class StaticControl extends \yii\widgets\InputWidget
 		} else {
 			Html::addCssClass($this->options, 'no-form-control');
 		}
-		if (trim(strval($value)) == '') {
+		if (trim(strval($value)) === '') {
 			$value = $this->nullText ?: '&nbsp;';
 		}
 		return Html::tag('div', $value, $this->options);

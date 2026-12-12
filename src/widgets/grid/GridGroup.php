@@ -23,7 +23,7 @@ class GridGroup extends BaseObject
 	/**
 	 * @var string The column we are grouping by
 	 */
-	public string $column;
+	public ?string $column = null;
 	public bool|array|null $header = true;
 	public bool|array|null $footer = true;
 	public $value;
@@ -61,8 +61,8 @@ class GridGroup extends BaseObject
 		if ($this->got_value === false) {
 			if ($this->value instanceOf \Closure) {
 				$this->current_value = call_user_func($this->value, $model, $key, $index, $this->grid);
-			} else if (ArrayHelper::KeyExists($this->value, $model)) {
-				$this->current_value = $model->{$this->value};
+			} else if (ArrayHelper::keyExists($this->value, $model)) {
+				$this->current_value = $model->__get($this->value);
 			} else {
 				$this->current_value = $this->grid->columns[$this->value]->getDataCellValue($model, $key, $index);
 			}
@@ -70,7 +70,7 @@ class GridGroup extends BaseObject
 			$this->got_value = false;
 		}
 		if ($this->last_value !== $this->current_value) {
-			if ($this->last_value != null) {
+			if ($this->last_value !== null) {
 				$this->group_change = self::NEW_FOOTER_AND_HEADER;
 			} else {
 				$this->group_change = self::NEW_HEADER;
@@ -93,7 +93,7 @@ class GridGroup extends BaseObject
 		}
 		$this->got_value = true;
 		if ($this->last_value !== $this->current_value) {
-			if ($this->last_value != null) {
+			if ($this->last_value !== null) {
 				return true;
 			}
 		}
@@ -149,7 +149,7 @@ class GridGroup extends BaseObject
         }
 		Html::addCssClass($row_options, 'group-foot-' . strval($this->level));
 		if ($this->grid->onlySummary && $this->level > count($this->grid->groups)) {
-			return Html::tag('tr', $this->getOnlyTotalsContent($tsummary_columns, $model, $key), $row_options);
+			return Html::tag('tr', $this->getOnlyTotalsContent($summary_columns, $model, $key), $row_options);
 		} else {
 			return Html::tag('tr', $this->getStandardFooterContent($summary_columns, $model, $key), $row_options);
 		}
@@ -164,7 +164,7 @@ class GridGroup extends BaseObject
 				$value = $model[$kc];
 			} else {
 				$value = $this->summaryValues[$this->level][$kc];
-				if ($this->level == count($this->grid->groups)) {
+				if ($this->level === count($this->grid->groups)) {
 					Html::addCssClass($first_td_options, "detail");
 				} else {
 					Html::addCssClass($first_td_options, "group-foot-$column group-foot-{$this->level}");
@@ -204,7 +204,7 @@ class GridGroup extends BaseObject
 			$group_column = $this->grid->findColumn($this->column);
 			if ($group_column) {
 				$label = $group_column->label ?: $this->column;
-				if ($label != '') {
+				if ($label !== '') {
 					$label = ' '  . mb_strtolower($label) . ' ';
 				}
 			}
@@ -320,7 +320,7 @@ class GridGroup extends BaseObject
 					$this->summaryValues[$l][$key] += $row_values[$key];
 					break;
 				case 'distinct_sum':
-					if (!in_array($row_values[$key], $this->summaryValues[$l][$key])) {
+					if (!in_array($row_values[$key], $this->summaryValues[$l][$key], true)) {
 						$this->summaryValues[$l][$key] += $row_values[$key];
 					}
 					break;
@@ -328,7 +328,7 @@ class GridGroup extends BaseObject
 					$this->summaryValues[$l][$key] ++;
 					break;
 				case 'distinct_count':
-					if (!in_array($row_values[$key], $this->summaryValues[$l][$key])) {
+					if (!in_array($row_values[$key], $this->summaryValues[$l][$key], true)) {
 						$this->summaryValues[$l][$key] ++;
 					}
 					break;
@@ -337,20 +337,20 @@ class GridGroup extends BaseObject
 					$this->summaryValues[$l][$key][1] ++;
 					break;
 				case 'distinct_count':
-					if (!in_array($row_values[$key], $this->summaryValues[$l][$key])) {
+					if (!in_array($row_values[$key], $this->summaryValues[$l][$key], true)) {
 						$this->summaryValues[$l][$key][0] += $row_values[$key];
 						$this->summaryValues[$l][$key][1] ++;
 					}
 					break;
 				case 'max':
-					if ($this->summaryValues[$l][$key] == null) {
+					if ($this->summaryValues[$l][$key] === null) {
 						$this->summaryValues[$l][$key] = $row_values[$key];
 					} else if ($this->summaryValues[$l][$key] < $row_values[$key]) {
 						$this->summaryValues[$l][$key] = $row_values[$key];
 					}
 					break;
 				case 'min':
-					if ($this->summaryValues[$l][$key] == null) {
+					if ($this->summaryValues[$l][$key] === null) {
 						$this->summaryValues[$l][$key] = $row_values[$key];
 					} else if ($this->summaryValues[$l][$key] > $row_values[$key]) {
 						$this->summaryValues[$l][$key] = $row_values[$key];
@@ -360,7 +360,7 @@ class GridGroup extends BaseObject
 					$this->summaryValues[$l][$key][] = $row_values[$key];
 					break;
 				case 'distinct_concat':
-					if (!in_array($row_values[$key], $this->summaryValues[$l][$key])) {
+					if (!in_array($row_values[$key], $this->summaryValues[$l][$key], true)) {
 						$this->summaryValues[$l][$key][] = $row_values[$key];
 					}
 					break;

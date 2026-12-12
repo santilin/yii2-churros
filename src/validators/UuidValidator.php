@@ -10,7 +10,7 @@ class UuidValidator extends Validator
     {
 		$uuid = $model->$attribute;
 		$exact = $this->options['exact']??true;
-		if (!static::validate($uuid, $exact))) {
+		if (!static::validate($uuid, $exact)) {
 			if ($model instanceof ModelInfoTrait) {
 				$this->addError($model, $attribute,
 					$model->t('churros', "The UUID '{value}' is not valid for {attribute}", [

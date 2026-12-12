@@ -168,6 +168,13 @@ trait ModelInfoTrait
 
 	public function recordDesc(?string $format = null, int $max_len = 0, $context = null): string
 	{
+		$encode = true;
+		if ($format !== null) {
+			if (str_ends_with($format, '_no_enc')) {
+				$encode = false;
+				$format = substr($format, -strlen('_no_enc'));
+			}
+		}
 		$ret = $_format = '';
 		if (!$format || $format === 'short') {
 			$_format = self::getModelInfo('record_desc_format_short');
@@ -203,8 +210,11 @@ trait ModelInfoTrait
 					$sprintf_part = "%s";
 				}
 				$_format = str_replace($match, $sprintf_part, $_format);
-				$values[] = $value;
-
+				if ($encode) {
+					$values[] = Html::encode($value);
+				} else {
+					$values[] = $value;
+				}
 			}
 			$ret = trim(sprintf($_format, ...$values));
 			if (substr($ret,-1) === ',') {

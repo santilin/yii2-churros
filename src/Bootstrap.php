@@ -1,7 +1,7 @@
 <?php
 namespace santilin\churros;
 
-use yii;
+use Yii;
 use yii\base\Application;
 use yii\base\BootstrapInterface;
 use yii\i18n\PhpMessageSource;

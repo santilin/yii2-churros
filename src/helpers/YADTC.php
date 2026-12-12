@@ -187,19 +187,19 @@ class YADTC extends \DateTime
 	{
 		return intval($this->format('m'));
 	}
-	public function day()
+	public function day(): int
 	{
 		return intval($this->format('d'));
 	}
-	public function week()
+	public function week(): int
 	{
 		return intval($this->format('W'));
 	}
-	public function weekDay()
+	public function weekDay(): int
 	{
 		return intval($this->format('w'));
 	}
-	public function weekDayStartsMonday()
+	public function weekDayStartsMonday(): int
 	{
 		$d = intval($this->format('w'));
 		if ($d == 0) { // sunday

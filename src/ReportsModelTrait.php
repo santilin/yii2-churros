@@ -1,7 +1,7 @@
 <?php
 namespace santilin\churros;
 
-use yii;
+use Yii;
 use yii\helpers\{Html,ArrayHelper};
 use yii\db\Query;
 use yii\data\ActiveDataProvider;

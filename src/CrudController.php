@@ -130,7 +130,7 @@ abstract class CrudController extends CrudReadOnlyController
 	 */
 	public function actionDelete($id)
 	{
-		$this->model = $this->findModel($id);
+		$this->model = $this->findModel($id, 'delete');
 		try {
 			if ($this->model->deleteWithRelated()) {
 				if ($this->request->getIsAjax()) {

@@ -8,7 +8,7 @@ namespace santilin\churros\widgets\grid;
 
 use Yii;
 use yii\helpers\ArrayHelper;
-use yii\i18n\formatter;
+use yii\i18n\Formatter;
 use yii\widgets\ListView;
 use yii\base\InvalidConfigException;
 use yii\helpers\Html;
@@ -144,7 +144,7 @@ class TableListView extends ListView
 			if (is_callable($column['value']??null)) {
 				$col_value = call_user_func($column['value'], $model, $key, $index);
 			} else {
-				$col_value = $model->$kc;
+				$col_value = $model->__get($kc);
 			}
 			$col_contents[$kc] = "<div class=tlv-field>"
 				. $this->formatter->format($col_value, $column['format']??'raw')

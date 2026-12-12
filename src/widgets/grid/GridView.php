@@ -5,7 +5,7 @@
  */
 namespace santilin\churros\widgets\grid;
 
-use yii;
+use Yii;
 use yii\helpers\{ArrayHelper,Html};
 use santilin\churros\helpers\FormHelper;
 use santilin\churros\widgets\grid\SimpleGridView;
@@ -103,7 +103,7 @@ class GridView extends SimpleGridView
 			} else {
 				$li_class = ' class="page-item"';
 			}
-			if ($page_size == FormHelper::ALL_ROWS_PAGE_SIZE) {
+			if ($page_size === FormHelper::ALL_ROWS_PAGE_SIZE) {
 				$pagination_url = $pagination->createUrl(0, FormHelper::ALL_ROWS_PAGE_SIZE);
 			} else {
 				$pagination_url = $pagination->createUrl($pagination->page, $page_size);
@@ -266,7 +266,7 @@ CSS
 			'items-many' => $this->itemLabelMany,
 			'items-acc' => $this->itemLabelAccusative,
 		];
-        if ($count == 0) {
+        if ($count === 0) {
 			$ret = $this->renderSelectViews();
 			if ($this->emptyText !== false) {
 				$ret = Html::tag('div',
@@ -351,7 +351,7 @@ CSS
 		];
 		$summary = '';
 		$count = $this->dataProvider->getCount(); // records in current page
-		if ($count == 0) {
+		if ($count === 0) {
 			if ($this->emptyText !== false) {
 				$summary = $this->title;
 				$this->title = $this->emptyText;
@@ -377,13 +377,13 @@ CSS
 				];
 				if (($summaryContent = $this->summary) === null) {
 					if ($pageCount <= 1) {
-						if ($this->title !== false && $this->title == '') {
+						if ($this->title !== null && $this->title === '') {
 							$summary = Yii::t('churros', "Showing <b>{totalCount, number}</b> {totalCount, plural, one{{item}} other{{items}}}.", $configSummary + $configItems);
 						} else {
 							$summary = Yii::t('churros', 'Showing <b>{totalCount, number}</b>', $configSummary + $configItems);
 						}
 					} else {
-						if ($this->title !== false && $this->title == '') {
+						if ($this->title !== null && $this->title === '') {
 							$summary = Yii::t('churros', "Showing <b>{begin, number}-{end, number}</b> of <b>{totalCount, number}</b> {totalCount, plural, one{{item}} other{{items}}}.", $configSummary + $configItems);
 						} else {
 							$summary = Yii::t('churros', 'Showing <b>{begin, number}-{end, number}</b> of <b>{totalCount, number}</b>', $configSummary + $configItems);
@@ -435,7 +435,7 @@ CSS
 			'items-many' => $this->itemLabelMany,
 			'items-acc' => $this->itemLabelAccusative,
 		];
-        if ($count == 0) {
+        if ($count === 0) {
 			if ($this->emptyText !== false) {
 				return Html::tag('div',
 					Yii::t('churros', $this->emptyText, $configItems),

@@ -29,7 +29,7 @@ use santilin\churros\widgets\ActiveForm;
 class RecordView extends Widget
 {
     public $model;
-    public WidgetLayer $layer;
+    public ?WidgetLayer $layer = null;
     public $attributes;
     public $template = '{header}{record}{footer}';
     public $headerTemplate = <<<html
@@ -80,9 +80,9 @@ html;
             throw new InvalidConfigException('The "formatter" property must be either a Format object or a configuration array.');
         }
         if ($this->fieldsTemplate === null) {
-            if ($this->style == 'table') {
+            if ($this->style === 'table') {
                 $this->fieldsTemplate = '<tr><th{labelOptions}>{label}</th><td{contentOptions}>{value}</td></tr>';
-            } elseif ($this->style == 'grid-cards') {
+            } elseif ($this->style === 'grid-cards') {
                 $this->fieldsTemplate = '<div{labelOptions}>{label}</div><div class=card-body><div{contentOptions}>{value}</div></div>';
             } else {
                 $this->fieldsTemplate = '<label{labelOptions}>{label}</label><div{contentOptions}>{value}</div>';
@@ -150,7 +150,7 @@ html;
 
 	public function renderRecord()
 	{
-		if ($this->style == 'table') {
+		if ($this->style === 'table') {
 			return $this->renderAsTable();
 		} else {
             // The <fieldset class="record-fields"> is built by WidgetLayer::layout()
@@ -271,7 +271,7 @@ html;
                 throw new InvalidConfigException('The attribute configuration must be an array or a closure.');
             }
 
-            if (isset($attribute['visible']) && !$attribute['visible']) {
+            if (boolval($attribute['visible'] ?? false) === false) {
                 unset($this->attributes[$i]);
                 continue;
             }
