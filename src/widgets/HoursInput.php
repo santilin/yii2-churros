@@ -55,7 +55,7 @@ JS;
 
     protected function renderInputHtml($type)
     {
-		$this->value = \yii::$app->formatter->asHours(Html::getAttributeValue($this->model, $this->attribute));
+		$this->value = \Yii::$app->formatter->asHours($this->model->getAttribute($this->attribute));
  		return Html::activeHiddenInput($this->model, $this->attribute)
 			. Html::input($type, null, $this->value, $this->options);
     }

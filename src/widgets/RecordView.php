@@ -271,7 +271,7 @@ html;
                 throw new InvalidConfigException('The attribute configuration must be an array or a closure.');
             }
 
-            if (boolval($attribute['visible'] ?? false) === false) {
+            if (boolval($attribute['visible'] ?? true) === false) {
                 unset($this->attributes[$i]);
                 continue;
             }

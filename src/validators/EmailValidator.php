@@ -26,15 +26,15 @@ class EmailValidator extends \yii\validators\EmailValidator
 
     public function validateAttribute($model, $attribute)
     {
-        $value = strtolower(trim($model->$attribute));
-        if ($value == '') {
+        $value = strtolower(trim($model->getAttribute($attribute)));
+        if ($value === '') {
 			if ($this->required) {
 				$this->addError($model, $attribute, $this->emptyMessage);
 			} else {
-				$model->$attribute = $this->default;
+				$model->setAttribute($attribute, $this->default);
 			}
 		} elseif ($this->validateValue($value) === null) {
-			$model->$attribute = $value;
+			$model->setAttribute($attribute, $value);
 		} else {
 			$this->addError($model, $attribute, $this->message);
 		}
@@ -44,7 +44,7 @@ class EmailValidator extends \yii\validators\EmailValidator
     {
         ValidationAsset::register($view);
         if ($this->enableIDN) {
-            PunycodeAsset::register($view);
+            \yii\validators\PunycodeAsset::register($view);
         }
         $options = $this->getClientOptions($model, $attribute);
         $ret = '';

@@ -13,14 +13,13 @@ use santilin\churros\helpers\AppHelper;
  */
 class GalleryShow extends \kartik\file\FileInput
 {
-
-	public $controller_url;
+	public string $controller_url = null;
 	public $caption;
 	public $return = false;
 
     public function run()
     {
-		if ($this->controller_url == '' || substr($this->controller_url,-1,1) == '/') {
+		if ($this->controller_url === '' || substr($this->controller_url,-1,1) === '/') {
 			$this->controller_url .= $this->model->controllerName();
 		}
 		$images = Html::getAttributeValue($this->model, $this->attribute);
@@ -35,7 +34,7 @@ class GalleryShow extends \kartik\file\FileInput
 				'dropZoneEnabled' => false,
 				'showClose' => false
 			];
-			if ($images != '') {
+			if ((is_string($images) && $images !== '') || is_array($images) && count($images) !== 0) {
 				$uns_images = unserialize($images);
 				foreach( $uns_images as $filename => $titleandsize) {
 					$deleteUrl = Url::to(["{$this->controller_url}/remove-image", 'field' => $this->attribute, 'id' => $this->model->getPrimaryKey(), 'filename' => $filename ]);
@@ -48,7 +47,7 @@ class GalleryShow extends \kartik\file\FileInput
 			$this->registerClientScript();
 		} catch( \Exception $e) {
 			$content = $images;
-		} catch( ErrorException $e) {
+		} catch( \ErrorException $e) {
 			$content = $images;
 		}
 		if ($this->return) {

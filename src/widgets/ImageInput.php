@@ -52,7 +52,7 @@ class ImageInput extends \yii\widgets\InputWidget
 			break;
 		case self::ATTR_URL_SERIALIZED:
 			$serialized = Html::getAttributeValue($this->model, $this->attribute);
-			if ($serialized != '' && is_string($serialized))  {
+			if (is_string($serialized) && $serialized !== '')  {
 				$images = @unserialize($serialized);
 				if ($images === false) {
 					$images = [ $serialized ];
@@ -67,9 +67,9 @@ class ImageInput extends \yii\widgets\InputWidget
 			$this->form->options['enctype'] = 'multipart/form-data';
 		}
 		$parent_file_input =  $this->renderInputHtml('file');
-		if ($this->deleteCheck !== false && !empty($this->model->{$this->attribute})) {
-			if ($this->deleteCheck == true) {
-				$deleteCheckOptions = [ 'label' => Yii::t('churros', 'Delete this image: {filename}', ['filename' => $this->model->{$this->attribute}]) ];
+		if ($this->deleteCheck !== false && !empty($this->model->getAttribute($this->attribute))) {
+			if ($this->deleteCheck === true) {
+				$deleteCheckOptions = [ 'label' => Yii::t('churros', 'Delete this image: {filename}', ['filename' => $this->model->getAttribute($this->attribute)]) ];
 			} else {
 				$deleteCheckOptions = $this->deleteCheck;
 			}

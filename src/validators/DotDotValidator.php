@@ -33,9 +33,9 @@ class DotDotValidator extends Validator
 
     public function validateAttribute($model, $attribute)
     {
-		$value = $model->$attribute;
+		$value = $model->getAttribute($attribute);
 		if ($this->validateValue($value) === null) {
-			$model->$attribute = $this->formatValue($value);
+			$model->setAttribute($attribute, $this->formatValue($value));
 		} else {
 			$this->addError($model, $attribute, $this->message, ['mask' => $this->mask]);
 		}
@@ -46,17 +46,17 @@ class DotDotValidator extends Validator
      */
     protected function validateValue($value)
     {
-		if ($this->mask == '') {
+		if ($this->mask === '') {
 			return true;
 		}
 		$mask_groups = $this->maskToGroups($this->mask, $this->dot);
 		$regexp_dot = $this->dot;
-		if ($this->dot == '.') {
+		if ($this->dot === '.') {
 			$regexp_dot = '\\.';
 		}
 		$reg_exps = [];
-		for( $i=0; $i<count($mask_groups); ++$i) {
-			if ($i==0) {
+		for ($i=0; $i<count($mask_groups); ++$i) {
+			if ($i === 0) {
 				$reg_exps[] = "[0-9]{1," . $mask_groups[$i] . "}";
 			} else {
 				$reg_exps[] = $regexp_dot . "[0-9]{0," . $mask_groups[$i] . "}";
@@ -93,8 +93,8 @@ class DotDotValidator extends Validator
 		$mask_parts = explode($this->dot, $this->mask);
 		$parts = explode($this->dot, $value);
 		$ret = '';
-		for( $i=0; $i<count($mask_parts); ++$i) {
-			if ($ret != '') {
+		for ($i=0; $i<count($mask_parts); ++$i) {
+			if ($ret !== '') {
 				$ret .= $this->dot;
 			}
 			$ret .= str_pad($parts[$i]??'0', strlen($mask_parts[$i]), '0', STR_PAD_LEFT);

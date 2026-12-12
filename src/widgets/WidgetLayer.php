@@ -846,7 +846,7 @@ html;
     protected function layoutAjaxContent(array $layout_row, string $layout_of_row): string
     {
         $url = ArrayHelper::getValue($layout_row, 'content');
-        if (trim($url) !== '') {
+        if ((is_array($url) && count($url) === 0) || (is_string($url) && trim($url) === '')) {
             Yii::error("AJAX row type requires the URL as 'content'");
             return Html::tag('div', 'Missing URL for AJAX content', ['class' => 'alert alert-danger']);
         }

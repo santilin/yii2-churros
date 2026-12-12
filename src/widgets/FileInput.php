@@ -41,7 +41,7 @@ class FileInput extends \kartik\file\FileInput
 		];
 		$images = [];
 		$delete_check = '';
-		$attr_value = trim($this->model->{$this->attribute});
+		$attr_value = trim($this->model->getAttribute($this->attribute));
 		if ($attr_value) {
 			switch( $this->attrUrlType) {
 			case self::ATTR_URL_VERBATIM:
@@ -53,7 +53,7 @@ class FileInput extends \kartik\file\FileInput
 				break;
 			case self::ATTR_URL_SERIALIZED:
 				$serialized = $attr_value;
-				if ($serialized != '' && is_string($serialized))  {
+				if (is_string($serialized) && $serialized !== '')  {
 					$images = @unserialize($serialized);
 					if ($images === false) {
 						$images = [ $serialized ];
@@ -65,8 +65,8 @@ class FileInput extends \kartik\file\FileInput
 				break;
 			}
 			if ($this->deleteCheck !== false) {
-				if ($this->deleteCheck == true) {
-					$deleteCheckOptions = [ 'label' => 'Delete me: ' . $this->model->{$this->attribute} ];
+				if ($this->deleteCheck === true) {
+					$deleteCheckOptions = [ 'label' => 'Delete me: ' . $this->model->getAttribute(this->attribute) ];
 				} else {
 					$deleteCheckOptions = $this->deleteCheck;
 				}

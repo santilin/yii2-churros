@@ -1,6 +1,7 @@
 <?php
-
 namespace santilin\churros\models;
+
+use yii\base\Model;
 use santilin\churros\helpers\AppHelper;
 
 Trait ModelTracesTrait
@@ -61,7 +62,7 @@ Trait ModelTracesTrait
 		$this->_traces += $items;
 	}
 
-	public function addTracesFrom(ModelTracesTrait $model)
+	public function addTracesFrom(Model $model)
 	{
 		// $this->addTraces($model->getTraces);
 	}

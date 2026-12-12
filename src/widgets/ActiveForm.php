@@ -357,7 +357,7 @@ class ActiveForm extends Bs5ActiveForm
 			'large' => [
 				'horizontalCssClasses' => [
 					'offset' => 'offset-md-2 offset-3',
-					'label' => [ 'col-form-label', 'text-start text-break'],
+					'label' => [ 'col-form-label col-12', 'text-start text-break'],
 					'wrapper' => ['col-12'],
 					'error' => '',
 					'hint' => '',
@@ -373,36 +373,6 @@ class ActiveForm extends Bs5ActiveForm
 					'hint' => '',
 					'field' => '',
 				]
-			],
-			'short' => [
-				'horizontalCssClasses' =>[
-					'offset' => 'offset-md-3 offset-3',
-					'label' => [ 'col-form-label', 'text-start'],
-					'wrapper' => ['col-lg-3 col-md-4 col-6'],
-					'error' => '',
-					'hint' => '',
-					'field' => '',
-				]
-			],
-			'large' => [
-				'horizontalCssClasses' => [
-					'offset' => 'offset-md-2 offset-3',
-					'label' => [ 'col-form-label col-12', 'text-start text-break'],
-					'wrapper' => ['col-12'],
-					'error' => '',
-					'hint' => '',
-					'field' => '',
-				]
-			],
-			'medium' => [
-				'horizontalCssClasses' => [
-					'offset' => 'offset-md-2 offset-3',
-					'label' => [ 'col-form-label control-label'],
-					'wrapper' => ['col-12'],
-					'error' => '',
-					'hint' => '',
-					'field' => '',
-				],
 			],
 			'short' => [
 				'horizontalCssClasses' => [
@@ -468,7 +438,7 @@ class ActiveForm extends Bs5ActiveForm
 		],
 	];
 
-	#[Override]
+	#[\Override]
     public function registerClientScript()
 	{
 		parent::registerClientScript();
@@ -477,14 +447,14 @@ class ActiveForm extends Bs5ActiveForm
 	}
 
 
-	#[Override]
+	#[\Override]
 	public function errorSummary($models, $options = []): string
 	{
 		if (!empty($options['dontShow'])) {
 			return '';
 		}
 		$options['encode'] = $this->encodeErrorSummary;
-		$showWarnings = ArrayHelper::remove($options, 'showWarnings');
+		$showWarnings = boolval(ArrayHelper::remove($options, 'showWarnings'));
 		$ret = '';
 		if ($showWarnings) {
 			$warning_options = $options;

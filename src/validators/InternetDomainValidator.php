@@ -63,7 +63,7 @@ regex;
      */
     public function validateAttribute($model, $attribute)
     {
-        $value = $model->$attribute;
+        $value = $model->getAttribute($attribute);
         $result = $this->validateValue($value);
         if (!empty($result)) {
             $this->addError($model, $attribute, $result[0], $result[1]);
@@ -79,7 +79,7 @@ regex;
         if (is_string($value) && strlen($value) < 2000) {
 
             if($this->clean === true) {
-                if (strncasecmp($value, 'mailto:', 7) == 0) {
+                if (strncasecmp($value, 'mailto:', 7) === 0) {
                     $value = substr($value, 7);
                     if (preg_match('/^[^@]+@([^@]+)$/', $value, $matches)) {
                         $value = $matches[1];

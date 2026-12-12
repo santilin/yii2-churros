@@ -40,37 +40,37 @@ class ExpandableTextView extends Component
     {
 		$title = $this->modalTitle ?? $this->model->getAttributeLabel($this->attribute);
 		$title = Html::encode((string)$title);
-		$raw = $this->model->{$this->attribute};
-		if ( $raw === null || (is_string($raw) && !trim($raw)) || (is_array($raw) && count($raw) == 0)) {
+		$raw = $this->model->getAttribute($this->attribute);
+		if ($raw === null || (is_string($raw) && !trim($raw)) || (is_array($raw) && count($raw) === 0)) {
 			return '';
 		}
 		if (is_array($raw)) {
 			$raw = print_r($raw, true);
 		}
 		$raw = (string)$raw;
-		if ($this->format == 'html') {
+		if ($this->format === 'html') {
 			$text = HtmlPurifier::process($raw);
-		} else if ($this->format == 'markdown') {
+		} else if ($this->format === 'markdown') {
 			$text = Markdown::process($raw, $this->markdown_flavor);
 			$text = HtmlPurifier::process($text);
 		} else {
 			$text = nl2br(Html::encode($raw));
 		}
 		$text = trim($text);
-		if ($this->rows == 0) {
+		if ($this->rows === 0) {
 			return $text;
 		}
 		$pk = $this->model->getPrimaryKey();
 		$cell_key = preg_replace('/[^a-zA-Z0-9_]/', '_',
 			get_class($this->model) . '_' . json_encode($pk) . '_' . $this->attribute);
 		$truncated_text = AppHelper::getFirstLines($text, $this->rows);
-		if ($this->format == 'html' || $this->format == 'markdown') {
+		if ($this->format === 'html' || $this->format === 'markdown') {
 			$truncated_text = HtmlPurifier::process($truncated_text, function($config) {
 				$config->set('AutoFormat.AutoParagraph', true);
 				$config->set('HTML.TidyLevel', 'heavy');
 			});
 		}
-		if ($truncated_text == $text) {
+		if ($truncated_text === $text) {
 			return $text;
 		}
 		$raw_js = json_encode($raw, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);

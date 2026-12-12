@@ -3,25 +3,27 @@ namespace santilin\churros\validators;
 
 use yii\validators\Validator;
 use Ramsey\Uuid\Uuid;
+use santilin\churros\models\ModelInfoTrait;
 
 class UuidValidator extends Validator
 {
-    public function validateAttribute($model, $attribute)
+	#[\Override]
+	public function validateAttribute($model, $attribute)
     {
-		$uuid = $model->$attribute;
+		$uuid = $model->getAttribute($attribute);
 		$exact = $this->options['exact']??true;
 		if (!static::validate($uuid, $exact)) {
-			if ($model instanceof ModelInfoTrait) {
+			if (method_exists($model, 't')) {
 				$this->addError($model, $attribute,
 					$model->t('churros', "The UUID '{value}' is not valid for {attribute}", [
 						'attribute' => $model->getAttributeLabel($attribute),
-						'value' => $model->$attribute
+						'value' => $model->getAttribute($attribute),
 					]));
 			} else {
 				$this->addError($model, $attribute,
 					\Yii::t('churros', "The UUID '{value}' is not valid for {attribute}", [
 						'attribute' => $attribute ,
-						'value' => $model->$attribute,
+						'value' => $model->getAttribute($attribute),
 					]));
 			}
 			return false;
@@ -30,7 +32,8 @@ class UuidValidator extends Validator
 		}
     }
 
-    static public function validate(string &$uuid, bool $exact = true): bool
+    #[\Override]
+    public function validate($uuid, &$exact = true): bool
     {
 		if ($exact) {
 			$uuid = Uuid::fromString($uuid);

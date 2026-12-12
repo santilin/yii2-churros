@@ -65,10 +65,9 @@ class FileUploadBehavior extends \yii\base\Behavior
      */
     public function beforeValidate()
     {
-		$f = $_FILES;
-		$r = $_REQUEST;
-        if ($this->owner->{$this->attribute} instanceof UploadedFile) {
-            $this->file = $this->owner->{$this->attribute};
+        $value = $this->owner->getAttribute($this->attribute);
+        if ($value instanceof UploadedFile) {
+            $this->file = $value;
             return;
         }
 
@@ -78,7 +77,7 @@ class FileUploadBehavior extends \yii\base\Behavior
         }
 
         if ($this->file instanceof UploadedFile) {
-            $this->owner->{$this->attribute} = $this->file;
+            $this->owner->setAttribute($this->attribute, $this->file);
         }
 
     }
@@ -96,20 +95,19 @@ class FileUploadBehavior extends \yii\base\Behavior
 				/** @var ActiveRecord $oldModel */
 				$oldModel = $this->owner->findOne($this->owner->primaryKey);
 				$behavior = static::getInstance($oldModel, $this->attribute);
-                if ( '' != $oldModel->{$this->attribute}) {
+                if ( '' !== $oldModel->getAttribute($this->attribute)) {
                     $behavior->cleanFiles();
                 }
 			}
 			// Replaces the UploadedFile object into the path to the final file
-			$this->owner->{$this->attribute} = implode('.',
-					array_filter([$this->file->baseName, $this->file->extension]));
-		} else if ($this->owner->{$this->attribute} === $this->deleteFileName) { /// Deleting the file
+			$this->owner->setAttribute($this->attribute, implode('.',
+					array_filter([$this->file->baseName, $this->file->extension])));
+		} else if ($this->owner->getAttribute($this->attribute) === $this->deleteFileName) { /// Deleting the file
             $oldvalue = ArrayHelper::getValue($this->owner->oldAttributes, $this->attribute, null);
             $this->oldPath = $this->resolvePath($oldvalue);
-            $this->owner->{$this->attribute} = null;
-        } else if ( false === $this->owner->isNewRecord && empty($this->owner->{$this->attribute})) {
-            $this->owner->{$this->attribute} =
-                ArrayHelper::getValue($this->owner->oldAttributes, $this->attribute, null);
+            $this->owner->setAttribute($this->attribute, null);
+        } else if (false === $this->owner->isNewRecord && empty($this->owner->getAttribute($this->attribute))) {
+            $this->owner->setAttribute($this->attribute, ArrayHelper::getValue($this->owner->oldAttributes, $this->attribute, null));
 		}
 	}
 
@@ -123,7 +121,7 @@ class FileUploadBehavior extends \yii\base\Behavior
     public static function getInstance(Model $model, $attribute)
     {
         foreach ($model->behaviors as $behavior) {
-            if ($behavior instanceof self && $behavior->attribute == $attribute) {
+            if ($behavior instanceof self && $behavior->attribute === $attribute) {
                 return $behavior;
             }
         }
@@ -148,12 +146,12 @@ class FileUploadBehavior extends \yii\base\Behavior
      */
     public function resolvePath($path)
     {
-        if (!$this->owner->{$this->attribute}) {
+        if (!$this->owner->getAttribute($this->attribute)) {
             return '';
         }
         $path = Yii::getAlias($path);
 
-        $pi = pathinfo($this->owner->{$this->attribute});
+        $pi = pathinfo($this->owner->getAttribute($this->attribute));
         $fileName = $pi['filename'];
         $extension = strtolower($pi['extension'] ?? '');
 
@@ -186,11 +184,11 @@ class FileUploadBehavior extends \yii\base\Behavior
             }
             if (preg_match('|^attribute_(\w+)$|', $name, $am)) {
                 $attribute = $am[1];
-                return $this->owner->{$attribute};
+                return $this->owner->getAttribute($attribute);
             }
             if (preg_match('|^md5_attribute_(\w+)$|', $name, $am)) {
                 $attribute = $am[1];
-                return md5($this->owner->{$attribute});
+                return md5($this->owner->getAttribute($attribute));
             }
             return '[[' . $name . ']]';
         }, $path));
@@ -221,7 +219,7 @@ class FileUploadBehavior extends \yii\base\Behavior
     {
         if ($this->file instanceof UploadedFile !== true) {
 			if ($this->oldPath !== null) { // Deleting the file
-				$this->owner->{$this->attribute} = $this->oldPath;
+				$this->owner->setAttribute($this->attribute, $this->oldPath);
 				$path = $this->resolvePath($this->privateFilePath . $this->fileAttrValue);
 				@unlink($path);
 			}
@@ -247,8 +245,8 @@ class FileUploadBehavior extends \yii\base\Behavior
 
     public function getUploadedFormFileUrl($attribute)
     {
-		if ($this->owner->{$this->attribute} instanceof UploadedFile) {
-			$file = $this->owner->{$this->attribute};
+		if ($this->owner->getAttribute($this->attribute) instanceof UploadedFile) {
+			$file = $this->owner->getAttribute($this->attribute);
 			if ($file->error == 0) {
 				$raw_image = base64_encode(file_get_contents($file->tempName));
 			} else {

@@ -1,6 +1,7 @@
 <?php
 namespace santilin\churros\widgets;
 use yii\helpers\Html;
+use yii\base\InvalidConfigException;
 
 class DotDotInput extends \yii\widgets\InputWidget
 {

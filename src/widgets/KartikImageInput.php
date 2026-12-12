@@ -52,7 +52,7 @@ class KartikImageInput extends \kartik\file\FileInput
 			break;
 		case self::ATTR_URL_SERIALIZED:
 			$img_value = Html::getAttributeValue($this->model, $this->attribute);
-			if ($img_value != '' && is_string($img_value))  {
+			if (is_string($img_value) && $img_value !=='')  {
 				$images = @unserialize($img_value);
 				if ($images === false) {
 					$images = [ $img_value ];

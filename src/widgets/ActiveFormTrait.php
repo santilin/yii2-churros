@@ -31,7 +31,7 @@ trait ActiveFormTrait
 		} else {
 			$add_buttons = $add_layout = true;
 		}
-		if ($layout == 'horizontal') {
+		if ($layout === 'horizontal') {
 			$layout = '1col';
 		}
 		if ($add_layout) {

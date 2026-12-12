@@ -5,7 +5,7 @@ use Yii;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use santilin\churros\helpers\AppHelper;
-use santilin\churros\yii\GalleryShow;
+use santilin\churros\widgets\GalleryShow;
 
 /**
  * A blend of FileInput and GalleryShow
@@ -15,16 +15,16 @@ use santilin\churros\yii\GalleryShow;
 class GalleryInput extends \kartik\file\FileInput
 {
 
-	public $controller_url;
-	public $caption;
-	public $show_caption;
+	public ?string $controller_url = null;
+	public ?string $caption = null;
+	public bool $show_caption = false;
 
     /**
      * {@inheritdoc}
      */
     public function run()
     {
-		if ($this->controller_url == '' || substr($this->controller_url,-1,1) == '/') {
+		if ($this->controller_url === '' || substr($this->controller_url,-1,1) === '/') {
 			$this->controller_url .= $this->model->controllerName();
 		}
 		$this->pluginOptions = [
@@ -35,7 +35,7 @@ class GalleryInput extends \kartik\file\FileInput
 				'overwriteInitial' => true
 		];
 		$images = Html::getAttributeValue($this->model, $this->attribute);
-		if ($images != '' )  {
+		if ((is_string($images) && $images !== '') || is_array($images) && count($images) !== 0) {
 			$show_options = $this->options;
 			$show_options['id'] = 'fake-' . $show_options['id'];
 			if (isset($this->options['caption'])) {

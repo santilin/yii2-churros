@@ -41,7 +41,7 @@ class DateRangeValidator extends Validator
      */
 	public function validateAttribute($model, $attribute)
     {
-		if ($this->untilAttribute == '') {
+		if ($this->untilAttribute === '') {
 			throw new InvalidConfigException('DateRangeValidator: untilAttribute not set');
 		}
 		$format = match($this->type) {
@@ -50,8 +50,8 @@ class DateRangeValidator extends Validator
 			default                  => $this->formatDateTime,
 		};
 
-		$fromDate = $model->$attribute;
-		$untilDate = $model->{$this->untilAttribute};
+		$fromDate = $model->getAttribute($attribute);
+		$untilDate = $model->getAttribute($this->untilAttribute);
 
 
 		$validationModel = DynamicModel::validateData(

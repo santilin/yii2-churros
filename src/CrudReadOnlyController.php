@@ -60,7 +60,7 @@ abstract class CrudReadOnlyController extends \yii\web\Controller
 	public function beforeAction($action)
 	{
         if (count($_POST) === 0 && count($_FILES) === 0 && isset($_SERVER['CONTENT_TYPE'])
-			&& substr($_SERVER['CONTENT_TYPE'], 0, 19) == 'multipart/form-data') {
+			&& substr($_SERVER['CONTENT_TYPE'], 0, 19) === 'multipart/form-data') {
 			if ($this->request->getMethod() === 'POST' && isset($_SERVER['CONTENT_LENGTH'])) {
 				if (intval($_SERVER['CONTENT_LENGTH'])>0) {
 					Yii::$app->session->addFlash('error', strtr(Yii::t('churros', 'PHP discarded POST data because of request exceeding either post_max_size={post_size} or upload_max_filesize={upload_size}'), ['{post_size}' => ini_get('post_max_size'), '{upload_size}' => ini_get('upload_max_filesize')]));
@@ -99,7 +99,7 @@ abstract class CrudReadOnlyController extends \yii\web\Controller
 		if ($master_model = $this->getMasterModel()) {
 			$relation_info = $searchModel->relationToModel($master_model);
 			$relation_name = "get" . ucfirst($relation_info['name']);
-			$relation = $searchModel->$relation_name();
+			$relation = call_user_method($searchModel, $relation_name);
 			foreach ($relation->link as $left_field => $right_field) {
 				$params[$form_name][$right_field] = $master_model->$left_field;
 				$searchModel->$right_field = $master_model->$left_field;

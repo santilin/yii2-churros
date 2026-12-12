@@ -43,7 +43,7 @@ class JsonModel extends \yii\base\Model
         if ($this->_related && array_key_exists($name, $this->_related) && $this->_related[$name] !== null) {
             return $this->_related[$name];
         }
-        if (isset(static::$relations[$name])) {
+        if (isset(self::$relations[$name])) {
             return $this->loadRelatedModels($name);
         }
         return parent::__get($name);
@@ -58,7 +58,7 @@ class JsonModel extends \yii\base\Model
         if (isset(static::$relations[$name])) {
             $rel_info = static::$relations[$name];
             $rel_name = $rel_info['relatedTablename'];
-            if ($rel_info['type'] == 'HasMany') {
+            if ($rel_info['type'] === 'HasMany') {
                 $this->ensureJsonObject();
                 if ($this->_json_object) {
                     $this->_json_object->set("$.{$rel_info['relatedTablename']}", $value);
@@ -112,11 +112,11 @@ class JsonModel extends \yii\base\Model
             if (is_array($rm)) {
                 foreach ($rm as $fldname => $fldvalue) {
                     if ($child->hasAttribute($fldname)) {
-                        if ($fldname == static::$_locator) {
+                        if ($fldname === static::$_locator) {
                             $child->setPrimaryKey($fldvalue);
                             $primary_key_set = true;
                         } else {
-                            $child->$fldname = $fldvalue;
+                            $child->setAttribute($fldname, $fldvalue);
                         }
                     }
                 }
@@ -190,14 +190,14 @@ class JsonModel extends \yii\base\Model
                 return null;
             }
             $parts = array_filter($this->pathParts());
-            if ((count($parts) % 2) == 0) {
+            if ((count($parts) % 2) === 0) {
                 array_pop($parts);
             }
-            if (count($parts)==0) {
+            if (count($parts) === 0) {
                 return null;
             }
             $jp = $this->jsonPath();
-            if ($this->jsonPath() == end($parts)) {
+            if ($this->jsonPath() === end($parts)) {
                 array_pop($parts); // jsonPath
             } else {
                 throw new \Exception($this->_path . ': invalid path');
@@ -278,12 +278,12 @@ class JsonModel extends \yii\base\Model
 
     public function getPrimaryKey($asArray = false)
     {
-        $pk_fld = static::$_locator??static::$_model_info['code_field']??null;
+        $pk_fld = static::$_locator ?? static::$_model_info['code_field'] ?? null;
         if ($pk_fld) {
             if ($asArray) {
                 return [ $pk_fld => $this->$pk_fld ];
             } else {
-                return $this->$pk_fld;
+                return $this->getAttribute($pk_fld);
             }
         } else if ($asArray) {
             return [ '_id' => $this->_id ];
@@ -294,7 +294,7 @@ class JsonModel extends \yii\base\Model
 
     static public function primaryKey()
     {
-        $pk_fld = static::$_locator??static::$_model_info['code_field']??null;
+        $pk_fld = static::$_locator ?? static::$_model_info['code_field'] ?? null;
         if ($pk_fld) {
             return [ $pk_fld ];
         } else {
@@ -307,7 +307,7 @@ class JsonModel extends \yii\base\Model
         $locator = static::$_locator ?? null;
         if ($id === null) {
             if ($locator) {
-                if (empty($this->$locator)) {
+                if (empty($this->getAttribute($locator))) {
                     $this->$locator = $this->_id;
                 } else {
                     $this->_id = $this->$locator;

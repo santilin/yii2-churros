@@ -163,10 +163,10 @@ trait ExportGridTrait
 		foreach ($columns as $attribute) {
 			$getter = 'get' . str_replace(' ', '', ucwords(str_replace('_', ' ', $attribute))) . 'Label';
 			if (method_exists($model, $getter)) {
-				$row[] = (string)$model->$getter();
+				$row[] = (string)call_user_func($model, $getter);
 				continue;
 			}
-			$value = $model->$attribute ?? null;
+			$value = $model->getAttribute($attribute) ?? null;
 			if (is_bool($value)) {
 				// the formatter is already translated; Yii::t('churros', 'Yes')
 				// is not, and came out in English
@@ -282,7 +282,7 @@ trait ExportGridTrait
 	protected function sendPdf($provider, array $columns, array $headers, string $name, string $title)
 	{
 		$this->requireClass(\kartik\mpdf\Pdf::class, 'kartik-v/yii2-mpdf', 'PDF');
-		$html = Html::tag('h1', Html::encode((string)$title));
+		$html = Html::tag('h1', Html::encode($title));
 		$cells = '';
 		foreach ($headers as $header) {
 			$cells .= Html::tag('th', Html::encode($header));

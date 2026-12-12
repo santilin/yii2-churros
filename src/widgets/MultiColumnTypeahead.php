@@ -37,7 +37,7 @@ class MultiColumnTypeahead extends Typeahead
 	 */
 	public function init()
 	{
-		if (count($this->formFields)==0) {
+		if (count($this->formFields) === 0) {
 			throw new InvalidConfigException("You must define al least one formField");
 		}
 		if (is_array($this->remoteUrl)) {

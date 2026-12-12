@@ -2,7 +2,7 @@
 
 namespace santilin\churros\json;
 use yii\base\InvalidConfigException;
-use santilin\churros\Helpers\AppHelper;
+use santilin\churros\helpers\AppHelper;
 use JsonPath\JsonObject;
 
 trait JsonModelableTrait
