@@ -11,9 +11,9 @@ trait ControllerTrait
 	static public function getModelName(bool $short = false): string
 	{
 		if ($short) {
-			return AppHelper::lastWord($this->_model_name, '\\');
+			return AppHelper::lastWord(static::$_model_name, '\\');
 		} else {
-			return $this->_model_name;
+			return static::$_model_name;
 		}
 	}
 

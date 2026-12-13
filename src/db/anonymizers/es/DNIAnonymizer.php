@@ -198,7 +198,7 @@ class DNIAnonymizer
 	{
 		switch ($type) {
 			case 'NIE':
-				$niePrefix = array_search(substr($shuffled, 0, 1), self::NIE_PREFIXES) ?: 'X';
+				$niePrefix = array_search(substr($shuffled, 0, 1), self::NIE_PREFIXES, true) ?: 'X';
 				return $niePrefix . substr($shuffled, 1, 7);
 			case 'CIF':
 				return $components['prefix'] . substr($shuffled, 0, 7);

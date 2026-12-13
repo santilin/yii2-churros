@@ -4,7 +4,7 @@ namespace santilin\churros\helpers;
 
 use Yii;
 use yii\helpers\{ArrayHelper, Html, Json, StringHelper, Url};
-use yii\base\InvalidConfigException;
+use yii\base\{InvalidArgumentException, InvalidConfigException};
 use yii\bootstrap5\Modal;
 
 class FormHelper
@@ -64,7 +64,7 @@ class FormHelper
 			$_nv = 0;
 		}
 		foreach($views as $kv => $view_info) {
-			if ($_nv-- == 0) {
+			if ($_nv-- === 0) {
 				$form_class = $view_info[2];
 				$form = new $form_class;
 				return $form->formName();
@@ -77,13 +77,16 @@ class FormHelper
 	/// @return [ view_name, title, search_model, scopes, permissions ]
 	static public function gridFromRequest(array $views, array $params): array
 	{
-		$_nv=$params[self::VIEWS_NVIEW_PARAM]??0;
+		$_nv = $params[self::VIEWS_NVIEW_PARAM] ?? 0;
+		if ($_nv === '' || $_nv === 'false') {
+			$_nv = 0;
+		}
 		if (is_numeric($_nv)) {
 			if ($_nv > (count($views)-1)) {
 				$_nv = 0;
 			}
 			foreach($views as $kv => $view_info) {
-				if ($_nv-- == 0) {
+				if ($_nv-- === 0) {
 					return $view_info;
 				}
 			}
@@ -119,7 +122,7 @@ class FormHelper
 		}
 		if (is_string($_nv)) {
 			foreach ($views as $view => $view_info) {
-				if ($view == $_nv || AppHelper::lastWord($view, '/') == $_nv) {
+				if ($view === $_nv || AppHelper::lastWord($view, '/') === $_nv) {
 					return $view_info;
 				}
 			}
@@ -129,18 +132,18 @@ class FormHelper
 			$_nv = 0;
 		}
 		foreach($views as $kv => $view_info) {
-			if ($_nv-- == 0) {
+			if ($_nv-- === 0) {
 				return $view_info;
 			}
 		}
+		throw new InvalidArgumentException("No views defined");
 	}
 
 	/// @return [ view_name, title, form_model, $permissions, $view_params ]
 	static public function formFromRequest(array $views, array $params): array
 	{
-		$_nv=$params[self::VIEWS_NVIEW_PARAM] ?? 0;
-		assert(!is_bool($_nv));
-		if (empty($_nv)) {
+		$_nv = $params[self::VIEWS_NVIEW_PARAM] ?? 0;
+		if ($_nv === '' || $_nv === 'false') {
 			$_nv = 0;
 		}
 		if (is_string($_nv)) {
@@ -153,39 +156,39 @@ class FormHelper
 				}
 			}
 			$_nv = 0;
-		}
-		if ($_nv > (count($views)-1)) {
+		} elseif ($_nv > (count($views)-1)) {
 			$_nv = 0;
 		}
-		foreach($views as $kv => $view) {
-			if ($_nv-- == 0) {
+		foreach ($views as $kv => $view) {
+			if ($_nv-- === 0) {
 				return $view;
 			}
 		}
+		throw new InvalidArgumentException("No views defined");
 	}
 
 	/// @return [ view_name, title, $model_name, $permissions ]
 	static public function reportFromRequest(array $views, array $params): array
 	{
-		$_nv=$params[self::VIEWS_NVIEW_PARAM]??false;
-		if ($_nv == false) {
-			return ['reports',null,null,[]];
-		}
-		if (is_numeric($_nv)) {
-			if ($_nv > (count($views)-1)) {
-				$_nv = 0;
-			}
-			foreach($views as $kv => $view) {
-				if ($_nv-- == 0) {
-					return [ $kv, $view[0], $view[1], $view[2]??[], $view[3]??'' ];
+		$_nv = $params[self::VIEWS_NVIEW_PARAM] ?? false;
+		if ($_nv !== false) {
+			if (is_numeric($_nv)) {
+				if ($_nv > (count($views)-1)) {
+					$_nv = 0;
 				}
+				foreach($views as $kv => $view) {
+					if ($_nv-- === 0) {
+						return [ $kv, $view[0], $view[1], $view[2]??[], $view[3]??'' ];
+					}
+				}
+			} else {
+				if (!isset($views[AppHelper::lastWord($_nv,'/')])) {
+					throw new InvalidConfigException("$_nv: view not found");
+				}
+				return [ $_nv, $views[$_nv][0], $views[$_nv][1], $views[$_nv][2]??[], $views[$_nv][3]??''];
 			}
-		} else {
-			if (!isset($views[AppHelper::lastWord($_nv,'/')])) {
-				throw new InvalidConfigException("$_nv: view not found");
-			}
-			return [ $_nv, $views[$_nv][0], $views[$_nv][1], $views[$_nv][2]??[], $views[$_nv][3]??''];
 		}
+		return [ 'reports', null, null, [] ];
 	}
 
 
@@ -263,7 +266,7 @@ class FormHelper
 			$caption = $title = $button['title']??$name;
 			$icon = $button['icon'] ?? null;
 			if ($icon) {
-				if (substr($icon, 0, 1) == '/') {
+				if (substr($icon, 0, 1) === '/') {
 					$title = Html::img($icon, array_merge([
 						'class'=>'icon d-lg-none d-inline-block',
 						'aria' => [ 'hidden'=>'true', 'label' => $title ],
@@ -594,7 +597,7 @@ ajax;
 		if ($perms === []) {
 			return false;
 		}
-		return in_array($perm, $perms);
+		return in_array($perm, $perms, true);
 	}
 
 	static public function removePermission(array|bool|null $perms, string $perm): array
@@ -602,7 +605,7 @@ ajax;
 		if (empty($perms) || $perms === true) {
 			return [];
 		}
-		$k = array_search($perm, $perms);
+		$k = array_search($perm, $perms, true);
 		if ($k !== false) {
 			unset ($perms[$k]);
 		}
@@ -621,7 +624,7 @@ ajax;
 			return false;
 		}
 		foreach ($req_perms as $req_perm) {
-			if (!in_array($req_perm, $perms)) {
+			if (!in_array($req_perm, $perms, true)) {
 				\Yii::warning("$req_perm: permission not granted");
 				return false;
 			}
@@ -642,7 +645,7 @@ ajax;
 			return true;
 		}
 		foreach( $req_perms as $req_perm) {
-			if (in_array($req_perm, $perms)) {
+			if (in_array($req_perm, $perms, true)) {
 				return true;
 			}
 		}
@@ -656,13 +659,13 @@ ajax;
 			return $final_perms;
 		}
 		foreach ($extra_perms as $extra_perm) {
-			if ($extra_perm[0] == '-') {
+			if ($extra_perm[0] === '-') {
 				$extra_perm = substr($extra_perm,1);
-				if (in_array($extra_perm, $final_perms)) {
+				if (in_array($extra_perm, $final_perms, true)) {
 					ArrayHelper::removeValue($final_perms, $extra_perm);
 				}
 			} else {
-				if (!in_array($extra_perm, $final_perms)) {
+				if (!in_array($extra_perm, $final_perms, true)) {
 					$final_perms[] = $extra_perm;
 				}
 			}
@@ -681,12 +684,12 @@ ajax;
 			$detail_options['data']['id'] = self::detailsIdFromSummary($summary);
 		}
 		$dt .= Html::renderTagAttributes($detail_options) . '>';
-		$encode_summary = ArrayHelper::remove($summary_options, 'encodeSummary', true);
-		$summary_tag = ArrayHelper::remove($summary_options, 'summaryTag', null);
+		$encode_summary = boolval(ArrayHelper::remove($summary_options, 'encodeSummary', true));
+		$summary_tag = trim(strval(ArrayHelper::remove($summary_options, 'summaryTag', null)));
 		$summary_tag_options = ArrayHelper::remove($summary_options, 'summarytagOptions', []);
 		$dt .= '<summary' . Html::renderTagAttributes($summary_options) . '>';
 		$summary_content = $encode_summary ? Html::encode($summary) : $summary;
-		if ($summary_tag) {
+		if ($summary_tag !== '') {
 			$dt .= Html::tag($summary_tag, $summary_content, $summary_tag_options);
 		} else {
 			$dt .= $summary_content;
@@ -721,13 +724,13 @@ ajax;
 	}
 
 
-	static public function toOpExpression($value, bool $strict, string $def_operator = null): array
+	static public function toOpExpression($value, bool $strict, ?string $def_operator = null): array
 	{
 		if (!is_array($value)) {
-			if ($def_operator == 'BOOL') {
+			if ($def_operator === 'BOOL') {
 				return [ 'op' => '=', 'v' => static::stringToBool($value) ];
-			} else if (is_string($value) && $value != '') {
-				if (substr($value,0,2) == '{"' && substr($value,-2) == '"}') {
+			} else if (is_string($value) && $value !== '') {
+				if (substr($value,0,2) === '{"' && substr($value,-2) === '"}') {
 					return [ 'op' => $def_operator, 'v' => json_decode($value, true)];
 				} else if (preg_match('/^(=|<>|<=|>=|>|<)(.*)$/', $value, $matches)) {
 					return [ 'v' => $matches[2], 'op' => $matches[1] ];
@@ -740,7 +743,7 @@ ajax;
 				if (isset($value['lft'])) {
 					$value = [ 'op' => $value['op'], 'v' => $value['lft'] ];
 				}
-				if ($value['op'] == 'BOOL') {
+				if ($value['op'] === 'BOOL') {
 					$value = [ 'op' => '=', 'v' => static::stringToBool($value['v']) ];
 				}
 				return $value;
@@ -752,26 +755,26 @@ ajax;
 			return [ 'op' => $strict ? '=' : 'LIKE', 'v' => $value ];
 		}
 	}
-	static public function modalSize(string $size = null): string
+	static public function modalSize(?string $size = null): string
 	{
-		if ($size == "small") {
+		if ($size === "small") {
 			return Modal::SIZE_SMALL;
-		} else if ($size == "large") {
+		} else if ($size === "large") {
 			return Modal::SIZE_LARGE;
-		} else if ($size == "extra_large") {
+		} else if ($size === "extra_large") {
 			return Modal::SIZE_EXTRA_LARGE;
 		} else {
 			return Modal::SIZE_DEFAULT;
 		}
 	}
 
-	static public function controlSize(string $layout = null, string $prepend = ''): string
+	static public function controlSize(?string $layout = null, string $prepend = ''): string
 	{
 		if ($layout === "short") {
 			return $prepend . 'large';
-		} else if ($layout == 'medium') {
+		} else if ($layout === 'medium') {
 			return $prepend . 'md';
-		} else if ($layout == null || $layout == 'large') {
+		} else if ($layout === null || $layout === 'large') {
 			return $prepend . 'sm';
 		} else {
 			throw new \Exception("$layout: unsupported layout");
@@ -870,8 +873,8 @@ ajax;
 		} else {
 			$is_link = false;
 		}
-		foreach($models as $model) {
-			if ($model != null) {
+		foreach ($models as $model) {
+			if ($model !== null) {
 				if ($is_link) {
 					$url = Url::to(array_merge([$parent_route . '/'.  $model->controllerName(). '/view'], $model->getPrimaryKey(true)));
 					$attrs[] = "<a href='$url'>" .  $model->recordDesc($record_format, 0, $context) . "</a>";
@@ -974,7 +977,7 @@ ajax;
 				$value = $row[$col] ?? null;
 				// If a format is defined for the column, apply it using the formatter
 				if (isset($columnFormats[$col])) {
-					$formattedValue = $formatter->{'as' . ucfirst($columnFormats[$col])}($value);
+					$formattedValue = call_user_func($formatter, 'as' . ucfirst($columnFormats[$col])($value));
 				} else {
 					// By default, encode HTML to prevent injection
 					$formattedValue = Html::encode((string)$value);
@@ -1063,7 +1066,7 @@ ajax;
 		foreach ($record as $key => $value) {
 			// Format value according to the given type
 			if (isset($columnFormats[$key])) {
-				$formattedValue = $formatter->{'as' . ucfirst($columnFormats[$key])}($value);
+				$formattedValue = call_user_func($formatter, 'as' . ucfirst($columnFormats[$key])($value));
 			} else {
 				$formattedValue = Html::encode((string)$value);
 			}

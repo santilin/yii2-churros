@@ -25,7 +25,7 @@ class EmailAnonymizer
 		if ($email === null) {
 			return $email;
 		}
-		if (trim($email) == '') {
+		if (trim($email) === '') {
 			return $email;
 		}
 

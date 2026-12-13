@@ -15,7 +15,7 @@ class YADTC extends \DateTime
 	#[\ReturnTypeWillChange]
     static public function createFromFormat($format, $time, ?\DateTimeZone $timezone = null): ?YADTC
     {
-        $ext_dt = new static();
+        $ext_dt = new self;
         $parent_dt = parent::createFromFormat($format, $time, $timezone);
 
         if (!$parent_dt) {
@@ -41,7 +41,7 @@ class YADTC extends \DateTime
 			$f->setTimezone( $datetime->getTimezone() );
 			return $f;
 		}
-		if (is_string($datetime) && $datetime == '') {
+		if (is_string($datetime) && $datetime === '') {
 			return null;
 		}
 		if (is_int($datetime)) {
@@ -99,9 +99,9 @@ class YADTC extends \DateTime
 	 * @param string|mixed $date
 	 * @param bool $onlymysql Admit only msyql format
 	 */
-	static public function fromSQL($date, $onlymysql = false): ?YADTC
+	static public function fromSQL(?string $date, bool $onlymysql = false): ?YADTC
 	{
-		if ($date == null) {
+		if ($date === null) {
 			return null;
 		}
 		$date_parts = explode('-', $date);
@@ -139,11 +139,11 @@ class YADTC extends \DateTime
 	static public function today($modify = null, ?\DateTimeZone $timezone = null)
 	{
 		$dt = new \DateTime("now", $timezone);
-		if ($modify != null) {
+		if ($modify !== null) {
 			$dt->modify($modify);
 		}
 		$ts = $dt->getTimestamp();
-        $ext_dt = new static();
+        $ext_dt = new self;
 		$ext_dt->setTimestamp($ts);
 		$ext_dt->resetTime();
 		return $ext_dt;
@@ -170,20 +170,20 @@ class YADTC extends \DateTime
 			$f->setTimezone( $date->getTimezone() );
 			return $f;
 		}
-		if (!$date || (is_string($date) && trim($date) == '')) {
+		if (!$date || (is_string($date) && trim($date) === '')) {
 			return YADTC::today(null, $timezone);
 		}
 		if (is_int($date)) {
-			return YADTC($date, $timezone);
+			return new self($date, $timezone);
 		}
 		return self::fromString($date, 'Y-m-d', $timezone);
 	}
 
-	public function year()
+	public function year(): int
 	{
 		return intval($this->format('Y'));
 	}
-	public function month()
+	public function month(): int
 	{
 		return intval($this->format('m'));
 	}
@@ -202,27 +202,27 @@ class YADTC extends \DateTime
 	public function weekDayStartsMonday(): int
 	{
 		$d = intval($this->format('w'));
-		if ($d == 0) { // sunday
+		if ($d === 0) { // sunday
 			return 6;
 		} else {
 			return --$d;
 		}
 	}
-	public function hour()
+	public function hour(): int
 	{
 		return intval($this->format('H'));
 	}
-	public function minute()
+	public function minute(): int
 	{
 		return intval($this->format('i'));
 	}
-	public function second()
+	public function second(): int
 	{
 		return intval($this->format('s'));
 	}
-	public function hasTime()
+	public function hasTime(): bool
 	{
-		return $this->hour() != 0 || $this->minute() != 0 || $this->second() != 0;
+		return $this->hour() !== 0 || $this->minute() !== 0 || $this->second() !== 0;
 	}
 	public function setYear($year)
 	{
@@ -254,36 +254,36 @@ class YADTC extends \DateTime
 		return $this->modify('sunday this week');
 	}
 
-	public function lastDayOfMonth($month = null, $year = null): int
+	public function lastDayOfMonth(?int $month = null, ?int $year = null): int
 	{
-		if ($month == null) {
+		if ($month === null) {
 			$month = $this->month();
 		}
-		if ($year == null) {
+		if ($year === null) {
 			$year = $this->year();
 		}
-		return ($month== 2 ? ($year % 4 ? 28 : ($year % 100 ? 29 : ($year % 400 ? 28 : 29))) : (($month - 1) % 7 % 2 ? 30 : 31));
+		return ($month === 2 ? ($year % 4 ? 28 : ($year % 100 ? 29 : ($year % 400 ? 28 : 29))) : (($month - 1) % 7 % 2 ? 30 : 31));
 	}
 	public function isLeap($year = null): bool
 	{
 		if ($year === null) {
 				$year = $this->year();
 		}
-		return ((($year % 4) == 0) && ((($year % 100) != 0) || (($year %400) == 0)));
+		return ((($year % 4) === 0) && ((($year % 100) !== 0) || (($year % 400) === 0)));
 	}
 	public function eq($other): bool
 	{
 		if (!$other instanceof \DateTime && !$other instanceof YADTC) {
 			$other = static::fromString($other);
 		}
-		return $this->getTimestamp() == $other->getTimestamp();
+		return $this->getTimestamp() === $other->getTimestamp();
 	}
 	public function neq($other): bool
 	{
 		if (!$other instanceof \DateTime && !$other instanceof YADTC) {
 			$other = static::fromString($other);
 		}
-		return $this->getTimestamp() != $other->getTimestamp();
+		return $this->getTimestamp() !== $other->getTimestamp();
 	}
 	public function lt($other): bool
 	{
@@ -336,7 +336,7 @@ class YADTC extends \DateTime
             $other = new \DateTime();
             $other->setTimestamp($t);
 		} else if (!$other instanceof \DateTime) {
-			$other = \DateTime::fromString($other);
+			$other = self::fromString($other);
 		}
 		return parent::diff($other, $absolute);
 	}
@@ -453,7 +453,7 @@ class YADTC extends \DateTime
 
 	static public function edad(\DateTime $nacimiento, ?\DateTime $adiade = null )
 	{
-		if ($adiade == null) {
+		if ($adiade === null) {
 			$adiade = new \DateTime("now", $nacimiento->getTimezone());
 		}
 		$age = $nacimiento->diff($adiade)->y;
@@ -483,19 +483,19 @@ class YADTC extends \DateTime
 		return $this;
     }
 
-	function addMonths($months)
+	function addMonths(int $months)
 	{
 		// We extract the day of the month as $start_day
-		$start_day = $date->format('j');
+		$start_day = (int) $this->format('j');
 		// We add months to the given date
-		if ($months>0) {
+		if ($months > 0) {
 			$this->modify("+{$months} month");
 		} else {
 			$this->modify("{$months} month");
 		}
 		// We extract the day of the month again so we can compare
-		$end_day = $date->format('j');
-		if ($start_day != $end_day)
+		$end_day = (int) $this->format('j');
+		if ($start_day !== $end_day)
 		{
 			// The day of the month isn't the same anymore, so we correct the date
 			$this->modify('last day of last month');
@@ -565,12 +565,12 @@ class YADTC extends \DateTime
 	}
 
 
-	static public function selectMonths($nyears = 2, $year_ini = null)
+	static public function selectMonths(int $nyears = 2, ?int $year_ini = null)
 	{
 		static $months = ['enero','febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
-		if ($year_ini == null) {
-			$year_ini=strftime('%Y',time());
+		if ($year_ini === null) {
+			$year_ini = strftime('%Y',time());
 		}
 		$ret = [];
 		for( $y=$year_ini; $y<$year_ini+$nyears; ++$y) {
@@ -593,12 +593,12 @@ class YADTC extends \DateTime
         $primer_anyo = $fecha_ini->year();
         $ultimo_anyo = $fecha_fin->year();
 
-        for( $y = $fecha_ini->year(); $y <= $fecha_fin->year() ; ++$y) {
+        for ($y = $fecha_ini->year(); $y <= $fecha_fin->year() ; ++$y) {
 			foreach ($months as $num_mes => $nombre_mes) {
-                if($primer_anyo == $y){
+                if ($primer_anyo === $y) {
                     if ($num_mes < $fecha_ini->month()) continue;
                 }
-                if($ultimo_anyo == $y){
+                if ($ultimo_anyo === $y) {
                     if ($num_mes > $fecha_fin->month()) continue;
                 }
                 $ret[$y.'-'.str_pad($num_mes,2,'0',STR_PAD_LEFT).'-01'] = $nombre_mes.' '.$y;
@@ -622,9 +622,9 @@ class YADTC extends \DateTime
 				$i++; // Skip the next character after backslash
 				continue;
 			}
-			if (in_array($char, $dateIndicators)) {
+			if (in_array($char, $dateIndicators, true)) {
 				$isDate = true;
-			} elseif (in_array($char, $timeIndicators)) {
+			} elseif (in_array($char, $timeIndicators, true)) {
 				$isTime = true;
 			}
 		}
@@ -641,9 +641,26 @@ class YADTC extends \DateTime
 	}
 
 	public static function getTimeStringAgoInWord($date)
-    {
-		return static::getTimeStampAgoInWord(static::anyDateTimeToUnixTime($date));
-    }
+	{
+		return static::asDuration($date);
+	}
+
+	/**
+	 * Converts a timestamp, a date string or a DateTime object to a unix timestamp.
+	 */
+	public static function anyDateTimeToUnixTime($datetime): ?int
+	{
+		if ($datetime instanceof \DateTime) {
+			return $datetime->getTimestamp();
+		}
+		if (is_int($datetime)) {
+			return $datetime;
+		}
+		if ($datetime === null || $datetime === '') {
+			return null;
+		}
+		return static::fromString($datetime)?->getTimestamp();
+	}
 
     /**
      * Returns time ago in words.
@@ -665,8 +682,8 @@ class YADTC extends \DateTime
 
 	public static function datetimeDiffToString($fecha_ini, $fecha_fin)
 	{
-		$ds = new DateTime($fecha_ini);
-		$de = new DateTime($fecha_fin);
+		$ds = new \DateTime($fecha_ini);
+		$de = new \DateTime($fecha_fin);
 		$diff = $de->diff($ds);
 		return $diff->format("%H:%I:%S");
 	}

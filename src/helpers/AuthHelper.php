@@ -63,7 +63,7 @@ class AuthHelper
 			$auth->add($permission);
 			static::addMessage(Yii::t('churros', '+ `{name}` => {description}: permission created',
 				['name' => $permission->name, 'description' => $permission->description]));
-		} else if ($permission->description != $perm_desc) {
+		} else if ($permission->description !== $perm_desc) {
 			$permission->description = $perm_desc;
 			$auth->update($perm_name, $permission);
 			static::addMessage(Yii::t('churros', '^ `{name}` => {description}: permission updated',
@@ -98,7 +98,7 @@ class AuthHelper
 			$auth->add($role);
 			static::addMessage(Yii::t('churros', '+ `{name}` => {description}: role created',
 				['name' => $role->name, 'description' => $role->description]));
-		} else if ($role->description != $role_desc) {
+		} else if ($role->description !== $role_desc) {
 			$role->description = $role_desc;
 			$auth->update($role_name, $role);
 			static::addMessage(Yii::t('churros', '^ `{name}` => {description}: role updated',
@@ -135,7 +135,7 @@ class AuthHelper
 			}
 			if (!$auth->hasChild($role, $perm)) {
 				$auth->addChild($role, $perm);
-				if ($perm->type == Item::TYPE_ROLE) {
+				if ($perm->type === Item::TYPE_ROLE) {
 					static::addMessage('+ `' . $perm_name . '`: role added to role `' . $role->name . '`');
 				} else {
 					static::addMessage('+ `' . $perm_name . '`: permission added to role `' . $role->name . '`');
@@ -181,7 +181,7 @@ class AuthHelper
 			} else {
 				$class = Yii::$app->user->identityClass;
 				$identity = $class::find()->whereUserName($user_id_or_name)->one();
-				if ($identity == null) {
+				if ($identity === null) {
 					throw new \Exception( "$user_id_or_name: user not found" );
 				}
 				$user_id = $identity->id;
@@ -198,13 +198,13 @@ class AuthHelper
 				}
 				if (!$auth->getAssignment($perm_name, $user_id)) {
 					$auth->assign($perm, $user_id);
-					if ($perm->type == Item::TYPE_ROLE) {
+					if ($perm->type === Item::TYPE_ROLE) {
 						static::addMessage('+ `' . $perm_name . '`: role assigned to user `' . $user_name . '`');
 					} else {
 						static::addMessage('+ `' . $perm_name . '`: permission assigned to user `' . $user_name . '`');
 					}
 				} else {
-					if ($perm->type == Item::TYPE_ROLE) {
+					if ($perm->type === Item::TYPE_ROLE) {
 						static::addMessage('= `' . $perm_name . '`: role already assigned to user `' . $user_name . '`');
 					} else {
 						static::addMessage('= `' . $perm_name . '`: permission already assigned to user `' . $user_name . '`');
@@ -224,7 +224,7 @@ class AuthHelper
 		} else {
 			$class = Yii::$app->user->identityClass;
 			$identity = $class::find()->whereUserName($user_id_or_name)->one();
-			if ($identity == null) {
+			if ($identity === null) {
 				throw new \Exception("$user_id_or_name: user not found");
 			}
 			$user_id = $identity->id;
@@ -241,13 +241,13 @@ class AuthHelper
 			$assignment = $auth->getAssignment($perm_name, $user_id);
 			if ($assignment) {
 				$auth->revoke($perm, $user_id);
-				if ($perm->type == Item::TYPE_ROLE) {
+				if ($perm->type === Item::TYPE_ROLE) {
 					static::addMessage('- `' . $perm_name . '`: role revoked from user `' . $user_name . '`');
 				} else {
 					static::addMessage('- `' . $perm_name . '`: permission revoked from user `' . $user_name . '`');
 				}
 			} else {
-				if ($perm->type == Item::TYPE_ROLE) {
+				if ($perm->type === Item::TYPE_ROLE) {
 					static::addMessage('= `' . $perm_name . '`: role was not assigned to user `' . $user_name . '`');
 				} else {
 					static::addMessage('= `' . $perm_name . '`: permission was not assigned to user `' . $user_name . '`');
@@ -263,7 +263,7 @@ class AuthHelper
 			$auth = \Yii::$app->authManager;
 		}
 		$parent = $auth->getItem($role_name);
-		if ($parent == null) {
+		if ($parent === null) {
 			static::addMessage("= Role `$role_name` not found");
 			return;
 		}
@@ -289,7 +289,7 @@ class AuthHelper
 		}
 		foreach ($role_names as $role_name) {
 			$role = $auth->getItem($role_name);
-			if ($role == null) {
+			if ($role === null) {
 				static::addMessage("x Role `$role_name` not found");
 			} else if ($auth->remove($role)) {
 				static::addMessage("- Role `$role_name` removed");
@@ -346,7 +346,7 @@ class AuthHelper
 		}
 		foreach ($perm_names as $perm_name) {
 			$perm = $auth->getItem($perm_name);
-			if ($perm == null) {
+			if ($perm === null) {
 				static::addMessage("x `$perm_name`: permission not found");
 			} else if ($auth->remove($perm)) {
 				static::addMessage("- Permission `$perm_name` removed");

@@ -8,12 +8,12 @@ class Base extends \Faker\Provider\Base
 		return substr($this->generator->text(20), 0, $nchars);
     }
 
-    public function char($nchars = 1)
+    public function char(int $nchars = 1)
 	{
 		return $this->string($nchars);
 	}
 
-    public function string($nchars)
+    public function string(int $nchars)
     {
 		$nchars = $this->generator->numberBetween($nchars/3, $nchars);
 		if ($nchars<5) {
@@ -23,38 +23,38 @@ class Base extends \Faker\Provider\Base
 		}
     }
 
-    public function integer($max_digits = 10)
+    public function integer(int $max_digits = 10)
     {
-		if ($max_digits == 1) {
-			return $this->randomDigitNotNull();
+		if ($max_digits === 1) {
+			return $this->generator->randomDigitNotNull();
 		} else {
 			return $this->decimal($max_digits);
 		}
     }
 
-    public function integerUnsigned($max_digits = 9): int
+    public function integerUnsigned(int $max_digits = 9): int
     {
-		if ($max_digits == 1) {
+		if ($max_digits === 1) {
 			return $this->generator->randomDigit();
 		} else {
 			return $this->decimalUnsigned($max_digits);
 		}
     }
 
-    public function integerUnsignedOrNull($max_digits = 9): ?int
+    public function integerUnsignedOrNull(int $max_digits = 9): ?int
     {
 		$n = $this->integerUnsigned($max_digits);
-		if ($n == 0) {
+		if ($n === 0) {
 			return null;
 		} else {
 			return $n;
 		}
 	}
 
-	public function integerUnsignedNonZero($max_digits = 9): int
+	public function integerUnsignedNonZero(int $max_digits = 9): int
 	{
 		$n = $this->integerUnsigned($max_digits);
-		if ($n == 0) {
+		if ($n === 0) {
 			return 1;
 		} else {
 			return $n;
@@ -71,19 +71,19 @@ class Base extends \Faker\Provider\Base
 		return $this->decimalUnsigned(4);
     }
 
-	public function decimal($max_digits = 10, $decimals = 0)
+	public function decimal(int $max_digits = 10, int $decimals = 0): string
     {
 		assert($decimals < $max_digits);
 		$ret = $this->generator->randomElement(["-",""]);
-		if ($ret=="-") {
+		if ($ret === "-") {
 			$max_digits--;
-			if ($max_digits == 1) {
+			if ($max_digits === 1) {
 				return $this->generator->randomDigitNotNull();
 			}
 		}
 		$max_digits = $this->generator->numberBetween(2, $max_digits);
 		for( $i=1; $i<$max_digits; ++$i) {
-			if ($i == $max_digits - $decimals && $decimals > 0) {
+			if ($i === $max_digits - $decimals && $decimals > 0) {
 				$ret .= ".";
 			}
 			$ret .= $this->generator->randomDigit();
@@ -91,13 +91,13 @@ class Base extends \Faker\Provider\Base
 		return $ret;
     }
 
-	public function decimalUnsigned($max_digits = 10, $decimals = 0)
+	public function decimalUnsigned(int $max_digits = 10, int $decimals = 0): string
     {
 		assert($decimals < $max_digits);
 		$max_digits = $this->generator->numberBetween(3, $max_digits);
-		$ret = $this->randomDigitNotNull();
+		$ret = $this->generator->randomDigitNotNull();
 		for( $i=1; $i<$max_digits; ++$i) {
-			if ($i == $max_digits - $decimals && $decimals > 0) {
+			if ($i === $max_digits - $decimals && $decimals > 0) {
 				$ret .= ".";
 			}
 			$ret .= $this->generator->randomDigit();
@@ -132,12 +132,12 @@ class Base extends \Faker\Provider\Base
 		return $this->generator->boolean();
 	}
 
-	public function str_random($max_digits): string
+	public function str_random(int $max_digits): string
 	{
-        return \str_random($max_digits);
+        return static::regexify('[A-Za-z0-9]{' . $max_digits . '}');
     }
 
-    public function null()
+    public function null(): null
     {
 		return null;
 	}

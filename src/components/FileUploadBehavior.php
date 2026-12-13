@@ -247,7 +247,7 @@ class FileUploadBehavior extends \yii\base\Behavior
     {
 		if ($this->owner->getAttribute($this->attribute) instanceof UploadedFile) {
 			$file = $this->owner->getAttribute($this->attribute);
-			if ($file->error == 0) {
+			if ($file->error === 0) {
 				$raw_image = base64_encode(file_get_contents($file->tempName));
 			} else {
 				$raw_image = base64_encode(file_get_contents(Yii::getAlias('@churros/assets/i/wrong-uploaded-image.png')));
@@ -266,7 +266,7 @@ class FileUploadBehavior extends \yii\base\Behavior
      */
     public function getUploadedFilePath($attribute)
     {
-        if (!$this->owner->{$attribute}) {
+        if (!$this->owner->getAttribute($attribute)) {
             return '';
         }
         $behavior = static::getInstance($this->owner, $attribute);
@@ -290,7 +290,7 @@ class FileUploadBehavior extends \yii\base\Behavior
      */
     public function getUploadedFileUrl($attribute)
     {
-        if (!$this->owner->{$attribute}) {
+        if (!$this->owner->getAttribute($attribute)) {
             return null;
         }
 

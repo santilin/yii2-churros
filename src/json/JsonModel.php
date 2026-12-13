@@ -14,6 +14,10 @@ class JsonModel extends \yii\base\Model
 {
     use ModelTracesTrait;
 
+    /** @var array<string, array<string, mixed>> */
+    static public $relations = [];
+    /** @var array<string, mixed> */
+    static public $_model_info = [];
     static protected $parent_model_class;
     static protected $_locator = null;
     protected $_parent_model = null;
@@ -64,7 +68,7 @@ class JsonModel extends \yii\base\Model
                     $this->_json_object->set("$.{$rel_info['relatedTablename']}", $value);
                 } else {
                     $this->_json_modelable->setJsonObject('$' . $this->_path, $value??[],
-                        $this->_id ?: $this->{static::$_locator}, null);
+                        $this->_id ?: $this->getAttribute(static::$_locator), null);
                 }
             } else {
                 throw new \Exception("error en tipo de relación en __set");
@@ -281,7 +285,7 @@ class JsonModel extends \yii\base\Model
         $pk_fld = static::$_locator ?? static::$_model_info['code_field'] ?? null;
         if ($pk_fld) {
             if ($asArray) {
-                return [ $pk_fld => $this->$pk_fld ];
+                return [ $pk_fld => $this->getAttribute($pk_fld) ];
             } else {
                 return $this->getAttribute($pk_fld);
             }
@@ -308,17 +312,17 @@ class JsonModel extends \yii\base\Model
         if ($id === null) {
             if ($locator) {
                 if (empty($this->getAttribute($locator))) {
-                    $this->$locator = $this->_id;
+                    $this->setAttribute($locator, $this->_id);
                 } else {
-                    $this->_id = $this->$locator;
+                    $this->_id = $this->getAttribute($locator);
                 }
             }
         } else if (is_array($id)) {
             foreach ($id as $id_k => $id_v) {
-                $this->$id_k = $id_v;
+                $this->setAttribute($id_k, $id_v);
                 if ($locator) {
-                    if ($id_k == $locator) {
-                        $this->$id_k = $id_v;
+                    if ($id_k === $locator) {
+                        $this->setAttribute($id_k, $id_v);
                     }
                 }
             }
@@ -372,7 +376,7 @@ class JsonModel extends \yii\base\Model
             if ($v === null) {
             } else if (is_bool($v)) {
             } else if (is_string($v)) {
-                if ($v != $id) {
+                if ($v !== $id) {
                     throw new InvalidConfigException("$v != $id");
                 }
             } else {
@@ -420,7 +424,7 @@ class JsonModel extends \yii\base\Model
     {
         $props = $json_object->get('$');
         foreach ($props as $pk => $prop) {
-            $this->$pk = $prop;
+            $this->setAttribute($pk, $prop);
         }
     }
 
@@ -445,12 +449,12 @@ class JsonModel extends \yii\base\Model
         }
     }
 
-    public function createChild(string $rel_name, string $form_class_name = null)
+    public function createChild(string $rel_name, ?string $form_class_name = null)
     {
         if (isset(static::$relations[$rel_name])) {
             $r = static::$relations[$rel_name];
             $rel_model_class = $r['modelClass'];
-            if ($form_class_name != null) {
+            if ($form_class_name !== null) {
                 $child = new $form_class_name;
                 if (!($child instanceof $rel_model_class)) {
                     throw new InvalidConfigException("$form_class_name is not derived from $rel_model_class");
@@ -476,7 +480,7 @@ class JsonModel extends \yii\base\Model
         $rel_info = static::$relations[$relation_name];
         $rel_model_class = $rel_info['modelClass'];
         if (!$form_class_name || $rel_model_class === $form_class_name) {
-            return $this->$relation_name;
+            return $this->getAttribute($relation_name);
         }
         $child = new $rel_model_class();
         if (!($child instanceof $rel_model_class)) {
@@ -496,12 +500,12 @@ class JsonModel extends \yii\base\Model
         } else {
             $child->setPath($this->getPath() . '/' . $child->jsonPath());
             $child->setJsonModelable($this);
-            $child->copy($this->$relation_name);
+            $child->copy($this->getAttribute($relation_name));
             return $child;
         }
     }
 
-    public function createChildren(string $relation_name, string $form_class_name = null)
+    public function createChildren(string $relation_name, ?string $form_class_name = null)
     {
         return $this->createRelatedModels($relation_name, [], $form_class_name);
     }
@@ -518,7 +522,7 @@ class JsonModel extends \yii\base\Model
 			$formName = $this->formName();
 		}
         if ($this->load($post, $formName)) {
-			if (count($relations_in_form)==0) {
+			if (count($relations_in_form) === 0) {
 				return true;
 			}
             $relations_in_model = static::$relations;
@@ -638,14 +642,14 @@ class JsonModel extends \yii\base\Model
 	{
 		$cn = $related_model->className();
 		foreach (self::$relations as $relname => $rel_info) {
-			if ($rel_info['modelClass'] == $cn) {
+			if ($rel_info['modelClass'] === $cn) {
 				return $relname;
 			}
 		}
 		// If it's a derived class like *Form, *Search, look up its parent
 		$cn = get_parent_class($related_model);
 		foreach (self::$relations as $relname => $rel_info) {
-			if ($rel_info['modelClass'] == $cn) {
+			if ($rel_info['modelClass'] === $cn) {
 				return $relname;
 			}
 		}
@@ -663,22 +667,23 @@ class JsonModel extends \yii\base\Model
 			return;
 		}
 		$relation_getter = "get" . ucfirst($relation_name);
-		$relation = $this->$relation_getter();
+		$relation = call_user_func($this, $relation_getter);
 		if ($relation->via) { // many2many
 			foreach ($relation->via[1]->link as $left_field => $right_field) {
-				$params[$detail->formName()][$left_field] = $this->$right_field;
+				$params[$detail->formName()][$left_field] = $this->getAttribute($right_field);
 				// $detail->$left_field = $this->$right_field;
 			}
 			// $params['_search_relations'] = $relation_name;
 		} else if ($relation->multiple) {
 			foreach ($relation->link as $left_field => $right_field) {
-				$params[$detail->formName()][$left_field] = $this->$right_field;
-				$detail->$left_field = $this->$right_field;
+				$params[$detail->formName()][$left_field] = $this->getAttribute($right_field);
+				$detail->setAttribute($left_field, $this->getAttribute($right_field));
 			}
 		}
 	}
 
-	public function linkToMe(string|bool $format = 'long', string $action = 'view', bool $global = false, string $base_route = null): string
+	public function linkToMe(string|bool $format = 'long', string $action = 'view',
+                             bool $global = false, ?string $base_route = null): string
 	{
 
 		if ($base_route === null) {

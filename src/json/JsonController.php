@@ -8,7 +8,6 @@ use yii\filters\VerbFilter;
 use yii\web\{HttpException,NotFoundHttpException};
 use yii\base\{InvalidArgumentException,ErrorException};
 use santilin\churros\ControllerTrait;
-use santilin\churros\exceptions\{DeleteModelException,SaveModelException};
 use santilin\churros\helpers\{AppHelper,FormHelper};
 
 /**
@@ -21,6 +20,7 @@ class JsonController extends \yii\web\Controller
 	use \santilin\churros\ControllerTrait;
 
 	public $model = null;
+	protected static string $_model_name; // to be overrided
 	protected $root_model = false;
 	protected $_root_id = null;
 	protected $_path = null;
@@ -70,17 +70,17 @@ class JsonController extends \yii\web\Controller
 
 	public function beforeAction($action)
 	{
-        if (count($_POST) == 0 && count($_FILES) == 0 && isset($_SERVER['CONTENT_TYPE'])
-			&& substr($_SERVER['CONTENT_TYPE'], 0, 19) == 'multipart/form-data') {
+        if (count($_POST) === 0 && count($_FILES) === 0 && isset($_SERVER['CONTENT_TYPE'])
+			&& substr($_SERVER['CONTENT_TYPE'], 0, 19) === 'multipart/form-data') {
 			if ($this->request->getMethod() === 'POST' && isset($_SERVER['CONTENT_LENGTH'])) {
-				if (intval($_SERVER['CONTENT_LENGTH'])>0) {
+				if (intval($_SERVER['CONTENT_LENGTH']) > 0) {
 					Yii::$app->session->addFlash('error', strtr(Yii::t('churros', 'PHP discarded POST data because of request exceeding either post_max_size={post_size} or upload_max_filesize={upload_size}'), ['{post_size}' => ini_get('post_max_size'), '{upload_size}' => ini_get('upload_max_filesize')]));
 					$this->redirect(Yii::$app->request->referrer ?: Yii::$app->homeUrl);
 					return false;
 				}
 			}
         }
-        if (YII_ENV_TEST && $action->id == "delete") {
+        if (YII_ENV_TEST && $action->id === "delete") {
 			$this->enableCsrfValidation = false;
 		}
 		$this->getRootModel();
@@ -388,70 +388,56 @@ class JsonController extends \yii\web\Controller
 	 */
 	protected function returnTo(array|string|null $to, string $from, $model, array $redirect_params = []): string|array
 	{
-		if ($to === 'returnTo') {
-			if ($to = $this->request->post('returnTo', null)) {
-				return $to;
-			}
-			if ($to = $this->request->queryParams['returnTo']??null) {
-				return $to;
-			}
-			$to = '';
-		} else if ($to === 'referrer') {
-			if ($to = Yii::$app->request->getReferrer()) {
+		if ($to === 'referrer') {
+			$to = Yii::$app->request->getReferrer();
+			if ($to !== null && $to !== '') {
 				return $to;
 			}
 			$to = '';
 		}
-		if ($to === [] || $to === '' || $to === null) {
-			if ($to = $this->request->queryParams['returnTo']??null) {
-				return $to;
+		if ($to === 'returnTo' || $to === [] || $to === '' || $to === null) {
+			$request_to = $this->request->get('returnTo');
+			if ($request_to === null || $request_to === '') {
+				$request_to = $this->request->post('returnTo');
 			}
-			if ($to = $this->request->post('returnTo', null)) {
-				return $to;
+			if ($request_to !== null && $request_to !== '') {
+				return $request_to;
 			}
-			if ($to = $this->request->post('_form_successUrl', null)) {
-				return $to;
+			$form_success_url = $this->request->post('_form_successUrl');
+			if ($form_success_url !== null && $form_success_url !== '') {
+				return $form_success_url;
 			}
-			$form_success_url = $this->request->post('_form_successUrl', null);
-			if (!empty($form_success_url)) {
-				$action_in_url = $this->extractAction($form_success_url);
-				$action_in_to = $this->extractAction($to);
-				if ($action_in_to === $action_in_url) {
-					return $form_success_url;
-				}
-			} else {
-				switch ($from) {
-					case 'create':
-						if ($this->request->post("_and_create") == '1') {
-							$to = 'create';
-						} else {
-							$to = 'view';
-						}
-						break;
-					case 'duplicate':
-						if ($this->request->post("_and_create") == '1') {
-							$to = 'duplicate';
-						} else {
-							$to = 'view';
-						}
-						break;
-					case 'update':
+			switch ($from) {
+				case 'create':
+					if ($this->request->post("_and_create") === '1') {
+						$to = 'create';
+					} else {
 						$to = 'view';
-						break;
-					case 'delete':
-					case 'delete_error':
+					}
+					break;
+				case 'duplicate':
+					if ($this->request->post("_and_create") === '1') {
+						$to = 'duplicate';
+					} else {
 						$to = 'view';
-						break;
-					case 'view':
-						$to = 'view';
-						break;
-					case 'index':
-					case '':
-						$to = 'index';
-						break;
-					default:
-						$to = $from;
-				}
+					}
+					break;
+				case 'update':
+					$to = 'view';
+					break;
+				case 'delete':
+				case 'delete_error':
+					$to = 'view';
+					break;
+				case 'view':
+					$to = 'view';
+					break;
+				case 'index':
+				case '':
+					$to = 'index';
+					break;
+				default:
+					$to = $from;
 			}
 		} else {
 			if (is_array($to)) {
@@ -461,7 +447,7 @@ class JsonController extends \yii\web\Controller
 				return $to;
 			}
 		}
-		if (is_string($to) && $to !== '' && $to[0] == '/') {
+		if (is_string($to) && $to !== '' && $to[0] === '/') {
 			$redirect_params[0] = $to;
 		} else {
 			list($to_model, $to_action) = AppHelper::splitString($to, '.');
@@ -477,8 +463,8 @@ class JsonController extends \yii\web\Controller
 						$to_model = 'model';
 						$to_action  = 'index';
 					}
-				} else if ($to_model != 'model') {
-					$model = $$to_model;
+				} else if ($to_model !== 'model') {
+					$model = $model->loadRelatedModels($to_model);
 				}
 			}
 			switch($to_action) {
@@ -519,14 +505,14 @@ class JsonController extends \yii\web\Controller
 		$prefix = $this->_route_prefix ?? $this->getRoutePrefix($this->getPath(), false);
 		if (is_array($action_id)) {
 			$path_parts = array_filter($model->pathParts());
-			if (count($path_parts) % 2 == 0) {
+			if ((count($path_parts) % 2) === 0) {
 				array_pop($path_parts);
 			}
 			$action_id[0] = $prefix . '/' . implode('/', $path_parts) . '/' . $action_id[0];
 			$route = Url::to($action_id);
 		} else {
 			$route = $prefix . $model?->getPath();
-			if ($action_id == 'index') {
+			if ($action_id === 'index') {
 				$route = AppHelper::removeLastWord($route, '/') . '/index';
 			} else if ($action_id) {
 				$route .= "/$action_id";
@@ -545,7 +531,7 @@ class JsonController extends \yii\web\Controller
 		$value = $_GET[$clientIdGetParamName];
 		$searchModel = $this->createSearchModel();
 		$query = $searchModel->find();
-		foreach( (array)$fields as $field) {
+		foreach ($fields as $field) {
 			$query->orWhere( [ "like", $field, $value  ] );
 		}
 		foreach( $query->all() as $record) {
@@ -633,13 +619,13 @@ class JsonController extends \yii\web\Controller
 		$req = Yii::$app->request;
 		$this->_root_id = $req->post('root_id') ?: $req->get('root_id');
 		$root_model_name = $req->post('root_model') ?: $req->get('root_model');
-		if ($root_model_name) {
+		if ($root_model_name === '') {
 			$root_model_name = 'app\\models\\'. AppHelper::camelCase($root_model_name);
 		}
-		if ($this->_root_id) {
+		if ($this->_root_id === null) {
 			$this->root_json_field = $req->post('root_jf')?:$req->get('root_jf')?:'json';
 			$this->root_model = $root_model_name::findOne($this->_root_id);
-			if ($this->root_model == null) {
+			if ($this->root_model === null) {
 				throw new NotFoundHttpException(Yii::t('churros',
 					"The root json record for '{model}' does not exist", ['model' => $root_model_name]));
 			} else {
@@ -654,12 +640,12 @@ class JsonController extends \yii\web\Controller
 			}
 			// Remove root model part
 			if ($pos_path === false) {
-				if ($root_model_name) {
+				if ($root_model_name !== '') {
 					$root_controller = $root_model_name::getModelInfo('controller_name');
 					$pos_path = strpos($this->_path, "/$root_controller/");
 					if ($pos_path !== false) {
 						$pos_path += strlen("/$root_controller/") + 1;
-						while ($pos_path < strlen($this->_path) && $this->_path[$pos_path] != '/') {
+						while ($pos_path < strlen($this->_path) && $this->_path[$pos_path] !== '/') {
 							$pos_path++;
 						}
 					}
@@ -750,7 +736,7 @@ class JsonController extends \yii\web\Controller
 		$route_pos = strpos($request_url, $route);
 		$prefix = substr($request_url, 0, $route_pos);
 		if ($add_slash) {
-			if (substr($prefix, -1) != '/') {
+			if (substr($prefix, -1) !== '/') {
 				$prefix .= '/';
 			}
 		}
