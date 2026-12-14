@@ -3,7 +3,7 @@
 namespace santilin\churros;
 
 use Yii;
-use yii\helpers\{Html,StringHelper,Url};
+use yii\helpers\{StringHelper,Url};
 use yii\web\Request;
 use santilin\churros\helpers\{AppHelper, FormHelper};
 
@@ -243,7 +243,10 @@ trait ControllerTrait
 				unset($models_hierarchy[$hierarchy_model_name]);
 				continue;
 			}
-			if ($bread_model = Html::getAttributeValue($bread_model, $hierarchy_relation_name)) {
+			// plain property access, not Html::getAttributeValue(): that helper collapses a
+			// related ActiveRecord to its primary key (meant for form fields), but here the
+			// related model object itself is what walks the hierarchy up
+			if ($bread_model = $bread_model->$hierarchy_relation_name) {
 				$master_models[] = $bread_model;
 			} else {
 				break;

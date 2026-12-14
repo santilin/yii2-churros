@@ -697,24 +697,33 @@ trait RelationTrait
 
     public function createChildren(string $relation_name, ?string $form_class_name = null): array
 	{
-		if (!$this->isRelationPopulated($relation_name)) {
-			// Get the relation query
-			$relation = $this->getRelation($relation_name);
-
-			// Create a query for the relation
-			$query = $this->createRelationQuery($form_class_name, $relation->link, $relation->multiple);
-			$query->where = $relation->where;
-
-			// Set the modelClass to your form class
-			$query->modelClass = $form_class_name;
-
-			// Return all related records as instances of $form_class_name
-			$children = $query->all();
-			foreach ($children as $child) {
-				$child->_parent_model = $this;
-			}
-		} else {
+		if ($this->isRelationPopulated($relation_name)) {
 			$children = $this->$relation_name;
+			// Si la relación llegó ya poblada (p.ej. por un acceso previo que la
+			// resolvió con los modelos base), las filas del tabular deben ser
+			// instancias de la form class para que los campos del POST usen su
+			// formName() y loadAll() las reconozca; si no lo son, se re-consulta
+			if ($form_class_name === null
+				|| (is_array($children) && isset($children[0])
+					&& $children[0] instanceof $form_class_name)
+			) {
+				return $children;
+			}
+		}
+		// Get the relation query
+		$relation = $this->getRelation($relation_name);
+
+		// Create a query for the relation
+		$query = $this->createRelationQuery($form_class_name, $relation->link, $relation->multiple);
+		$query->where = $relation->where;
+
+		// Set the modelClass to your form class
+		$query->modelClass = $form_class_name;
+
+		// Return all related records as instances of $form_class_name
+		$children = $query->all();
+		foreach ($children as $child) {
+			$child->_parent_model = $this;
 		}
 		return $children;
 	}

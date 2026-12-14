@@ -46,7 +46,7 @@ class JsonModel extends \yii\base\Model
         if ($this->_related && array_key_exists($name, $this->_related) && $this->_related[$name] !== null) {
             return $this->_related[$name];
         }
-        if (isset(self::$relations[$name])) {
+        if (isset(static::$relations[$name])) {
             return $this->loadRelatedModels($name);
         }
         return parent::__get($name);
