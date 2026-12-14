@@ -619,10 +619,10 @@ class JsonController extends \yii\web\Controller
 		$req = Yii::$app->request;
 		$this->_root_id = $req->post('root_id') ?: $req->get('root_id');
 		$root_model_name = $req->post('root_model') ?: $req->get('root_model');
-		if ($root_model_name === '') {
+		if ($root_model_name !== '') {
 			$root_model_name = 'app\\models\\'. AppHelper::camelCase($root_model_name);
 		}
-		if ($this->_root_id === null) {
+		if ($this->_root_id !== null) {
 			$this->root_json_field = $req->post('root_jf')?:$req->get('root_jf')?:'json';
 			$this->root_model = $root_model_name::findOne($this->_root_id);
 			if ($this->root_model === null) {
@@ -742,5 +742,22 @@ class JsonController extends \yii\web\Controller
 		}
 		return $prefix;
 	}
+
+	// mainly for breadcrumbs
+	// Gets the whole request path, not this controllers path
+	public function getBaseRoute($model = null): string
+	{
+		$ret = '';
+		if ($this->module instanceof \yii\base\Application) {
+			$ret = '';
+		} else {
+			$ret = '/' . $this->module->getUniqueId();
+		}
+		if ($model) {
+			$ret .= '/' . $model->controllerName();
+		}
+		return $ret;
+	}
+
 
 }

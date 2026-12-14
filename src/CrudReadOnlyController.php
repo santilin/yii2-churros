@@ -792,4 +792,23 @@ abstract class CrudReadOnlyController extends \yii\web\Controller
 		return $prefix;
 	}
 
+
+	// mainly for breadcrumbs
+	// Gets the whole request path, not this controllers path
+	public function getBaseRoute($model = null): string
+	{
+		$ret = '';
+		if ($this->module instanceof \yii\base\Application) {
+			$ret = '';
+		} else if (static::$_prefix) {
+			$ret = '/' . static::$_prefix;
+		} else {
+			$ret = '/' . $this->module->getUniqueId();
+		}
+		if ($model) {
+			$ret .= '/' . $model->controllerName();
+		}
+		return $ret;
+	}
+
 }
