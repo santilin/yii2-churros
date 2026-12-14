@@ -3,7 +3,7 @@
 namespace santilin\churros\helpers;
 
 use Yii;
-use yii\helpers\{ArrayHelper, Html, Json, StringHelper, Url};
+use yii\helpers\{ArrayHelper, Html, StringHelper, Url};
 use yii\base\{InvalidArgumentException, InvalidConfigException};
 use yii\bootstrap5\Modal;
 

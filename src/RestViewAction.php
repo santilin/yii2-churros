@@ -7,7 +7,6 @@
 
 namespace santilin\churros;
 
-use Yii;
 use yii\rest\ViewAction;
 
 /**

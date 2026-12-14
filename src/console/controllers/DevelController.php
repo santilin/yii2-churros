@@ -7,9 +7,6 @@
 
 namespace santilin\churros\console\controllers;
 use Yii;
-use yii\di\Instance;
-use yii\base\InvalidConfigException;
-use yii\db\Connection;
 use yii\console\Controller;
 
 /**

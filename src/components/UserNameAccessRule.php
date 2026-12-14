@@ -2,7 +2,6 @@
 
 namespace santilin\churros\components;
 
-use yii\base\InvalidConfigException;
 use yii\filters\AccessRule;
 
 class UserNameAccessRule extends AccessRule

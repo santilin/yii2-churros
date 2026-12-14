@@ -6,7 +6,6 @@ use yii\base\InvalidConfigException;
 use yii\helpers\{ArrayHelper,Html, Url};
 use yii\bootstrap5\Tabs;
 use santilin\churros\helpers\FormHelper;
-use santilin\churros\widgets\ActiveForm;
 
 class WidgetLayer
 {

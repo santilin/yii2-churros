@@ -5,7 +5,6 @@ use Yii;
 use yii\helpers\{Html,ArrayHelper};
 use yii\db\Query;
 use yii\data\ActiveDataProvider;
-use santilin\churros\models\ModelSearchTrait;
 use santilin\churros\widgets\grid\ReportView;
 use santilin\churros\helpers\{AppHelper,FormHelper};
 

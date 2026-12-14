@@ -2,9 +2,8 @@
 namespace santilin\churros\widgets;
 
 use Yii;
-use yii\helpers\{Html,Url};
+use yii\helpers\{Html};
 use yii\base\InvalidConfigException;
-use santilin\churros\helpers\AppHelper;
 
 /**
  * A blend of FileInput and GalleryShow

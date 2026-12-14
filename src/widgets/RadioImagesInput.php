@@ -2,7 +2,6 @@
 namespace santilin\churros\widgets;
 
 use yii\helpers\Html;
-use santilin\churros\widgets\RadioImagesAsset;
 
 // https://stackoverflow.com/questions/18796221/creating-a-select-box-with-a-search-option/56590636#56590636
 

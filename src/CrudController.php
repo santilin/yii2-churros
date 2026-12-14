@@ -4,7 +4,6 @@ namespace santilin\churros;
 
 use Yii;
 use yii\filters\VerbFilter;
-use yii\web\{ForbiddenHttpException};
 use santilin\churros\helpers\{FormHelper};
 
 /**

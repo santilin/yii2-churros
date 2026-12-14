@@ -2,7 +2,6 @@
 namespace santilin\churros\validators;
 
 use yii\validators\Validator;
-use yii\helpers\Json;
 
 class JsonValidator extends Validator
 {

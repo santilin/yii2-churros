@@ -4,7 +4,6 @@ namespace santilin\churros\widgets;
 
 use Yii;
 use yii\helpers\{Html,Url};
-use yii\base\InvalidConfigException;
 use kartik\typeahead\Typeahead as KartikTypeahead;
 
 /**

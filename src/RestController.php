@@ -1,6 +1,5 @@
 <?php namespace santilin\churros;
 
-use Yii;
 use yii\filters\Cors;
 use yii\web\Response;
 use yii\helpers\ArrayHelper;

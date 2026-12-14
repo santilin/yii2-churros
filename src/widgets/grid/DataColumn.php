@@ -6,7 +6,7 @@ use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use yii\data\ArrayDataProvider;
 use yii\db\ActiveQueryInterface;
-use yii\helpers\{ArrayHelper,Html,Inflector};
+use yii\helpers\{Html,Inflector};
 
 
 class DataColumn extends \yii\grid\DataColumn

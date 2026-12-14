@@ -3,7 +3,6 @@
 namespace santilin\churros\models;
 
 use santilin\churros\helpers\AppHelper;
-use santilin\churros\models\ModelChangesEvent;
 use yii\db\ActiveRecord;
 
 /**

@@ -4,8 +4,6 @@ namespace santilin\churros\validators;
 
 use Yii;
 use yii\validators\Validator;
-use yii\base\InvalidConfigException;
-use yii\helpers\ArrayHelper;
 
 /**
  * RangeValidator validates that the attribute value is among a list of values.

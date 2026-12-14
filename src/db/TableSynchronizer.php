@@ -2,7 +2,6 @@
 
 namespace santilin\churros\db;
 
-use Yii;
 use yii\db\{Connection,Query};
 
 class TableSynchronizer

@@ -2,7 +2,7 @@
 
 namespace santilin\churros\widgets;
 
-use yii\helpers\{Html,Url,StringHelper,HtmlPurifier,Markdown};
+use yii\helpers\{Html,HtmlPurifier,Markdown};
 use yii\base\Component;
 use yii\base\InvalidArgumentException;
 use santilin\churros\helpers\AppHelper;

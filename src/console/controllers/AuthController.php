@@ -8,12 +8,11 @@
 namespace santilin\churros\console\controllers;
 use Yii;
 use yii\di\Instance;
-use yii\base\InvalidConfigException;
 use yii\helpers\{Console,StringHelper};
 use yii\db\Connection;
 use yii\rbac\{BaseManager,DbManager,Item,Role};
 use yii\console\Controller;
-use santilin\churros\helpers\{AppHelper,AuthHelper};
+use santilin\churros\helpers\{AuthHelper};
 
 /**
  * Churros auth controller

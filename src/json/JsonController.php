@@ -5,9 +5,8 @@ namespace santilin\churros\json;
 use Yii;
 use yii\helpers\{StringHelper,Url};
 use yii\filters\VerbFilter;
-use yii\web\{HttpException,NotFoundHttpException};
-use yii\base\{InvalidArgumentException,ErrorException};
-use santilin\churros\ControllerTrait;
+use yii\web\{NotFoundHttpException};
+use yii\base\{InvalidArgumentException};
 use santilin\churros\helpers\{AppHelper,FormHelper};
 
 /**

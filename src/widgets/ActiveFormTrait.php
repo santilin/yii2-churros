@@ -1,10 +1,8 @@
 <?php
 
 namespace santilin\churros\widgets;
-use yii\base\InvalidConfigException;
-use yii\helpers\{ArrayHelper,Html};
-use yii\bootstrap5\Tabs;
-use santilin\churros\helpers\{AppHelper,FormHelper};
+use yii\helpers\{Html};
+use santilin\churros\helpers\{AppHelper};
 
 trait ActiveFormTrait
 {

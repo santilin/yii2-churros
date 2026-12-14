@@ -1,7 +1,6 @@
 <?php
 namespace santilin\churros\widgets;
 
-use yii\widgets\InputWidget;
 use yii\helpers\{Html, Json};
 use yii\jui\DatePicker;
 use yii\web\View;

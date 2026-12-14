@@ -3,7 +3,7 @@
 namespace santilin\churros;
 
 use Yii;
-use yii\helpers\{ArrayHelper,Html,StringHelper,Url};
+use yii\helpers\{Html,StringHelper,Url};
 use yii\web\Request;
 use santilin\churros\helpers\{AppHelper, FormHelper};
 

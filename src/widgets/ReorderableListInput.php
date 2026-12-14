@@ -3,7 +3,6 @@ namespace santilin\churros\widgets;
 
 use Yii;
 use yii\helpers\Html;
-use santilin\churros\widgets\ReorderableListAsset;
 
 class ReorderableListInput extends \yii\widgets\InputWidget
 {

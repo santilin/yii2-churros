@@ -4,9 +4,8 @@ namespace santilin\churros\json;
 
 use Yii;
 use JsonPath\JsonObject;
-use yii\base\{InvalidArgumentException,InvalidConfigException};
-use yii\helpers\{ArrayHelper,StringHelper,Url};
-use santilin\churros\json\JsonModelable;
+use yii\base\{InvalidConfigException};
+use yii\helpers\{Url};
 use santilin\churros\models\ModelTracesTrait;
 
 

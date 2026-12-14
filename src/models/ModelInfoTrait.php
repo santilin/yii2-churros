@@ -9,7 +9,6 @@ use yii\base\{InvalidConfigException,InvalidArgumentException};
 use yii\helpers\{ArrayHelper,Html,Url};
 use santilin\churros\helpers\{YADTC,AppHelper,FormHelper};
 use santilin\churros\lang\EsHelper;
-use santilin\churros\ModelSearchTrait;
 
 trait ModelInfoTrait
 {

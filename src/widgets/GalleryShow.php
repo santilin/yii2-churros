@@ -2,10 +2,8 @@
 namespace santilin\churros\widgets;
 
 use Yii;
-use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use santilin\churros\helpers\AppHelper;
 
 /**
  * Alert widget renders a message from session flash. All flash messages are

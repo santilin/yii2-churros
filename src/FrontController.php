@@ -3,10 +3,7 @@
 namespace santilin\churros;
 
 use Yii;
-use yii\web\NotFoundHttpException;
-use yii\web\UnauthorizedHttpException;
 use yii\filters\VerbFilter;
-use yii\filters\AccessControl;
 
 class FrontController extends CrudController
 {

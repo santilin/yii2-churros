@@ -11,7 +11,7 @@ namespace santilin\churros;
 
 use Yii;
 use yii\base\InvalidConfigException;
-use yii\db\{ActiveQuery,ActiveRecord,Exception,IntegrityException};
+use yii\db\{ActiveRecord,Exception,IntegrityException};
 use yii\helpers\{Inflector,StringHelper,ArrayHelper};
 use santilin\churros\json\JsonModel;
 use santilin\churros\helpers\AppHelper;
