@@ -138,9 +138,11 @@ abstract class CrudReadOnlyController extends \yii\web\Controller
 		if ($search_model_class && class_exists("$search_model_class{$view}_Search")) {
 			$detail = $this->createSearchModel("$search_model_class{$view}_Search", $params);
 		} else if ($search_model_class && class_exists("{$search_model_class}_Search")) {
-			$detail = $this->createSearchModel("{$search_model_class}_Search");
+			// pasar los params también aquí: los scopes de la vista (_index_scopes)
+			// y el resto de params que el createSearchModel procesa
+			$detail = $this->createSearchModel("{$search_model_class}_Search", $params);
 		} else {
-			$detail = $this->createSearchModel($search_model_class);
+			$detail = $this->createSearchModel($search_model_class, $params);
 		}
 		if (!$detail) {
 			throw new \Exception("No {$search_model_class}_Search nor $search_model_class{$view}_Search class found in " . __METHOD__);
