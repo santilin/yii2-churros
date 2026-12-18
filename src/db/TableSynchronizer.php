@@ -32,7 +32,7 @@ class TableSynchronizer
 		foreach ($keys as $key) {
 			$source_query->orderBy([$key => SORT_ASC]);
 		}
-		if ($this->limit > 0 && $source_query->limit == 0) {
+		if ($this->limit > 0 && $source_query->limit === 0) {
 			$source_query->limit($this->limit);
 		}
 		return $source_query;
@@ -197,7 +197,7 @@ class TableSynchronizer
 				$inserted_count++;
 				if (intval($this->dbDest->createCommand()
 					->insert($this->tblDest, $source_record)
-					->execute()) == 0) {
+					->execute()) === 0) {
 					throw new \Exception("Error saving record in {$this->tblDest}: " . json_encode($source_record));
 				}
 			}

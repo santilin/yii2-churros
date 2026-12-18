@@ -21,14 +21,14 @@ class DevelController extends Controller
 	const VERSION = '0.1';
 	const CAPELDIR = '/home/santilin/devel/capel';
 
-	public function actionCheckCapel($capelfname = null, $schemafname = null)
+	public function actionCheckCapel(?string $capelfname = null, ?string $schemafname = null)
 	{
 		// https://json-schema.org/understanding-json-schema/index.html
 		$validator = new \JsonSchema\Validator();
-		if ($capelfname == null) {
+		if ($capelfname === null) {
 			$capelfname = basename(getcwd()) . '.capel.json';
 		}
-		if ($schemafname == null) {
+		if ($schemafname === null) {
 			$schemafname = self::CAPELDIR . '/share/definitions/project_schema.json';
 		}
 		echo "Validating $capelfname against $schemafname\n";
@@ -47,7 +47,7 @@ class DevelController extends Controller
 
 	public function actionPrintConfig(string $what)
 	{
-		if (strncmp($what,'db.',3)==0 || $what == 'db') {
+		if (strncmp($what,'db.',3) === 0 || $what === 'db') {
 			$db = Yii::$app->db;
 			$driver_name = $db->driverName;
 			$user= $db->username;
@@ -65,7 +65,7 @@ class DevelController extends Controller
 				}
 			}
 			$dbname = '';
-			if ($driver_name == 'sqlite') {
+			if ($driver_name === 'sqlite') {
 				$dbname = Yii::getAlias(substr($db->dsn,7));
 			} else if (preg_match("/dbname=(.*?)(;|$)/", $db->dsn, $matches)) {
 				$dbname = $matches[1];
