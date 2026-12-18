@@ -158,8 +158,10 @@ trait ModelInfoTrait
 			$value = $value->recordDesc($format, $max_len);
 		}
 		return match ($suffix) {
-			'%D' => Yii::$app->formatter->asDate($value),
-			'%T' => Yii::$app->formatter->asDateTime($value),
+			// sin valor: el formatter sacaría su nullDisplay ((no definido)), que
+			// en las descripciones de registro no aporta nada
+			'%D' => $value === null || $value === '' ? '' : Yii::$app->formatter->asDate($value),
+			'%T' => $value === null || $value === '' ? '' : Yii::$app->formatter->asDateTime($value),
 			'%_a' => call_user_func([$this, 'get' . AppHelper::modelize($field) . 'Label']),
 			default => $value,
 		};
@@ -216,9 +218,9 @@ trait ModelInfoTrait
 				}
 			}
 			$ret = trim(sprintf($_format, ...$values));
-			if (substr($ret,-1) === ',') {
-				$ret = rtrim($ret, ',');
-			}
+			// separadores huérfanos por placeholders vacíos (p. ej. "a, , c" → "a, c")
+			$ret = preg_replace('/(?:,\s*){2,}/u', ', ', $ret);
+			$ret = preg_replace('/^\s*,\s*|\s*,\s*$/u', '', $ret);
 		} else {
 			$ret = $_format;
 		}
