@@ -8,7 +8,7 @@
 namespace santilin\churros\console\controllers;
 use Yii;
 use yii\di\Instance;
-use yii\base\InvalidConfigException;
+use yii\base\{InvalidArgumentException, InvalidConfigException};
 use yii\db\Connection;
 use yii\helpers\ArrayHelper;
 use yii\console\Controller;
@@ -162,7 +162,7 @@ class DbController extends Controller
      */
     public function actionDumpSchema(string $schemaName, array $tables = [])
     {
-		if ($this->format != 'seeder' && $this->format != 'fixture') {
+		if ($this->format !== 'seeder' && $this->format !== 'fixture') {
 			throw new InvalidConfigException("{$this->format}: formato no contemplado. Sólo se contempla 'seeder' y 'fixture'");
 		}
 		if ($this->format === 'seeder') {
@@ -180,8 +180,8 @@ class DbController extends Controller
 			// print_r($table_names);die;
 			$full_dump = $preamble;
 			foreach ($table_schemas as $tableSchema) {
-				if (!count($tables) || (count($tables) && in_array($tableSchema->name, $tables))) {
-					if ($tableSchema->name != 'migration') {
+				if (!count($tables) || (count($tables) && in_array($tableSchema->name, $tables, true))) {
+					if ($tableSchema->name !== 'migration') {
 						echo "Dumping {$tableSchema->fullName}\n";
 						$full_dump .= $this->dumpTable($tableSchema);
 						$class_name =str_replace('.', '_', $tableSchema->fullName);
@@ -218,7 +218,7 @@ EOF;
 			$tables = $this->db->schema->getTableSchemas($schemaName, true);
 			foreach ($tables as $tableSchema) {
 				$table_dump = '';
-				if ($tableSchema->name != 'migration') {
+				if ($tableSchema->name !== 'migration') {
 					echo "Dumping {$tableSchema->name}\n";
 					$table_dump .= $this->dumpTable($tableSchema);
 				}
@@ -318,7 +318,8 @@ EOF;
 			$inputfilename = Yii::getAlias($this->seedersPath) . "/SchemaSeeder.php";
 		}
 		require_once($inputfilename);
-		$s = new \SchemaSeeder;
+		$classname = pathinfo($inputfilename, PATHINFO_FILENAME);
+		$s = new $classname;
 		echo "Seeding schema from $inputfilename\n";
 		$s->run($this->db);
 	}
@@ -411,7 +412,7 @@ sql;
 				$sql .= " WHERE $where";
 			}
 		}
-		if ($this->count != 0) {
+		if ($this->count !== 0) {
 			$sql .= " LIMIT {$this->count}";
 		}
 		$raw_data = $this->db->createCommand($sql)->queryAll();
@@ -468,7 +469,7 @@ sql;
 				$sql .= " WHERE $where";
 			}
 		}
-		if ($this->count != 0) {
+		if ($this->count !== 0) {
 			$sql .= " LIMIT {$this->count}";
 		}
 		$raw_data = $this->db->createCommand($sql)->queryAll();

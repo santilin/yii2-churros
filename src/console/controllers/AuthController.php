@@ -646,7 +646,7 @@ class AuthController extends Controller
 		$module_desc = mb_ucfirst($module_info['title'] ?? $module_id);
 		AuthHelper::createOrUpdateRole($module_id, $module_desc, true, $this->authManager);
 
-		if (in_array('viewer', $roles_to_create)) {
+		if (in_array('viewer', $roles_to_create, true)) {
 			$viewer = AuthHelper::createOrUpdateRole("$module_id.viewer",
 				Yii::t('churros', '{module}:  viewer ', ['module' => $module_desc]), true, $auth);
 			unset($all_items[$viewer->name]);
@@ -654,7 +654,7 @@ class AuthController extends Controller
 		} else {
 			$viewer = null;
 		}
-		if (in_array('creator', $roles_to_create)) {
+		if (in_array('creator', $roles_to_create, true)) {
 			$creator = AuthHelper::createOrUpdateRole("$module_id.creator",
 				Yii::t('churros', '{module}:  creator', ['module' => $module_desc]), true, $auth);
 			unset($all_items[$creator->name]);
@@ -662,7 +662,7 @@ class AuthController extends Controller
 		} else {
 			$creator = null;
 		}
-		if (in_array('editor', $roles_to_create)) {
+		if (in_array('editor', $roles_to_create, true)) {
 			$editor = AuthHelper::createOrUpdateRole("$module_id.editor",
 				Yii::t('churros', '{module}:  editor', ['module' => $module_desc]), true, $auth);
 			unset($all_items[$editor->name]);
@@ -670,7 +670,7 @@ class AuthController extends Controller
 		} else {
 			$editor = null;
 		}
-		if (in_array('full-editor', $roles_to_create)) {
+		if (in_array('full-editor', $roles_to_create, true)) {
 			$full_editor = AuthHelper::createOrUpdateRole("$module_id.full-editor",
 				Yii::t('churros', '{module}:  full editor', ['module' => $module_desc]), true, $auth);
 			unset($all_items[$full_editor->name]);
@@ -678,7 +678,7 @@ class AuthController extends Controller
 		} else {
 			$full_editor = null;
 		}
-		if (in_array('deleter', $roles_to_create)) {
+		if (in_array('deleter', $roles_to_create, true)) {
 			$deleter = AuthHelper::createOrUpdateRole("$module_id.deleter",
 				Yii::t('churros', '{module}:  deleter', ['module' => $module_desc]), true, $auth);
 			unset($all_items[$deleter->name]);
@@ -686,7 +686,7 @@ class AuthController extends Controller
 		} else {
 			$deleter = null;
 		}
-		if (in_array('granter', $roles_to_create)) {
+		if (in_array('granter', $roles_to_create, true)) {
 			$granter = AuthHelper::createOrUpdateRole("$module_id.granter",
 				Yii::t('churros', '{module}:  granter', ['module' => $module_desc]), true, $auth);
 			unset($all_items[$granter->name]);
@@ -694,7 +694,7 @@ class AuthController extends Controller
 		} else {
 			$granter = null;
 		}
-		if (in_array('admin', $roles_to_create)) {
+		if (in_array('admin', $roles_to_create, true)) {
 			$admin = AuthHelper::createOrUpdateRole("$module_id.admin",
 				Yii::t('churros', '{module}:  administrator', ['module' => $module_desc]), true, $auth);
 			unset($all_items[$admin->name]);
@@ -709,7 +709,7 @@ class AuthController extends Controller
 		// link with the normal roles, to grant over one's own records.
 		// There is no full-editor-owner.
 		$owner_roles = [];
-		if (in_array('owner', $roles_to_create)) {
+		if (in_array('owner', $roles_to_create, true)) {
 			foreach ([
 				'viewer' => [$viewer, 'viewer'],
 				'editor' => [$editor, 'editor'],
@@ -816,13 +816,13 @@ class AuthController extends Controller
 			foreach ($perms as $perm) {
 				$name = $perm->name;
 				if (preg_match( '/([A-Za-z_][A-Za-z_0-9]*).(index|create|view|update|delete|update|report|duplicate|search)/', $name, $m )) {
-					if ($m[1] == "Reports") {
+					if ($m[1] === "Reports") {
 						continue;
 					}
-					if ($prev_model == $m[1]) {
+					if ($prev_model === $m[1]) {
 						$this->stdout(', ' . $m[2]);
 					} else {
-						if ($prev_model == null) {
+						if ($prev_model === null) {
 							$this->stdout("== MODELS ==\n");
 						} else {
 							$this->stdout("\n");
@@ -851,7 +851,7 @@ class AuthController extends Controller
 				if (count($subroles)) {
 					$s_subroles = '';
 					foreach($subroles as $subrol) {
-						if ($subrol->name != $role->name) {
+						if ($subrol->name !== $role->name) {
 							$s_subroles .= $subrol->name . ", ";
 						}
 					}
@@ -981,10 +981,10 @@ class AuthController extends Controller
 		$this->authManager->assign($permission, $user_id);
 	}
 
-	public function actionAssignToRole($perm_name, $role_name)
+	public function actionAssignToRole(string $perm_name, string $role_name)
 	{
 		$permission = $this->authManager->getItem($perm_name);
-		if ($permission == null) {
+		if ($permission === null) {
 			throw new \Exception( "$perm_name: perm not found" );
 		}
 		$role = $this->authManager->getRole($role_name);
@@ -1091,12 +1091,12 @@ class AuthController extends Controller
 	protected function rolesTree(array $roles, string $pre, $authManager)
 	{
 		foreach ($roles as $role) {
-			if ($pre == '') {
+			if ($pre === '') {
 				$this->stdout("+ Role: " . $role->name . "\n", Console::FG_YELLOW);
 			}
 
 			foreach ($authManager->getChildRoles($role->name) as $child_role) {
-				if ($child_role->name == $role->name) {
+				if ($child_role->name === $role->name) {
 					continue;
 				}
 				$this->stdout("$pre  └─ Role: " . $child_role->name . "\n", Console::FG_YELLOW);
