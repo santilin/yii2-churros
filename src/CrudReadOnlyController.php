@@ -99,10 +99,10 @@ abstract class CrudReadOnlyController extends \yii\web\Controller
 		if ($master_model = $this->getMasterModel()) {
 			$relation_info = $searchModel->relationToModel($master_model);
 			$relation_name = "get" . ucfirst($relation_info['name']);
-			$relation = $searchModel->$relation_name();
+			$relation = call_user_func($searchModel, $relation_name);
 			foreach ($relation->link as $left_field => $right_field) {
-				$params[$form_name][$right_field] = $master_model->$left_field;
-				$searchModel->$right_field = $master_model->$left_field;
+				$params[$form_name][$right_field] = $master_model->getAttribute($left_field);
+				$searchModel->setAttribute($right_field, $master_model->getAttribute($left_field));
 			}
 		}
 		$params = $this->changeActionParams($params, 'index', $searchModel);
@@ -271,7 +271,7 @@ abstract class CrudReadOnlyController extends \yii\web\Controller
 		$margin_top = AppHelper::yiiparam('pdfMarginTop', 20);
 		$margin_bottom = AppHelper::yiiparam('pdfMarginBottom', 20);
 		if ($this->findViewFile('_pdf_header')) {
-			$header_content = $this->renderPartial('_pdf_header', ['model'=>$model]);
+			$header_content = $this->renderPartial('_pdf_header', ['model' => $this->model]);
 			// h:{00232}
 			if (strncmp($header_content,'h:{',3) === 0) {
 				$margin_top = intval(substr($header_content,3,5));

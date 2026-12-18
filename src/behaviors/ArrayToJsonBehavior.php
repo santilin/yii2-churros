@@ -25,8 +25,9 @@ class ArrayToJsonBehavior extends Behavior
 	public function beforeSave($event)
 	{
 		foreach ($this->attributes as $attribute) {
-			if (is_array($this->owner->$attribute) && $this->owner->$attribute !== ["0"]) {
-				$this->owner->$attribute = json_encode($this->owner->$attribute);
+			$value = $this->owner->getAttribute($attribute);
+			if (is_array($value) && $value !== [ "0"  ]) {
+				$this->owner->setAttribute($attribute, json_encode($value));
 			}
 		}
 	}
@@ -34,8 +35,9 @@ class ArrayToJsonBehavior extends Behavior
 	public function afterFind($event)
 	{
 		foreach ($this->attributes as $attribute) {
-			if (is_string($this->owner->$attribute)) {
-				$this->owner->$attribute = json_decode($this->owner->$attribute, true);
+			$value = $this->owner->getAttribute($attribute);
+			if (is_string($value)) {
+				$this->owner->setAttribute($attribute, json_decode($value, true));
 			}
 		}
 	}
