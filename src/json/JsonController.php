@@ -619,7 +619,7 @@ class JsonController extends \yii\web\Controller
 		$req = Yii::$app->request;
 		$this->_root_id = $req->post('root_id') ?: $req->get('root_id');
 		$root_model_name = $req->post('root_model') ?: $req->get('root_model');
-		if ($root_model_name === '') {
+		if ($root_model_name !== null && $root_model_name !== '') {
 			$root_model_name = 'app\\models\\'. AppHelper::camelCase($root_model_name);
 		}
 		if ($this->_root_id === null) {
