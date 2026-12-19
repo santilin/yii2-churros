@@ -6,8 +6,9 @@ parameters:
 
     scanFiles:
         - stubs/Yii.stub
+
     scanDirectories:
-        - ../../galbar/jsonpath.santilin/src/Galbar
+        - ../../galbar/jsonpath/src
 
     paths:
         - src

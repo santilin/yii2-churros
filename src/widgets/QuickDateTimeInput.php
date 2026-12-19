@@ -13,7 +13,6 @@ use yii\base\InvalidConfigException;
 use yii\web\View;
 use yii\widgets\MaskedInput;
 use santilin\churros\helpers\YADTC;
-use santilin\churros\widgets\{DateFormatterAsset};
 
 class QuickDateTimeInput extends MaskedInput
 {

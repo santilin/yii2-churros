@@ -7,12 +7,8 @@ namespace santilin\churros\widgets\grid;
 
 use Yii;
 use yii\base\InvalidConfigException;
-use yii\helpers\Json;
-use yii\web\JsExpression;
-use yii\data\Pagination;
-use yii\helpers\{ArrayHelper,Html,Url};
+use yii\helpers\{ArrayHelper,Html};
 use yii\grid\DataColumn;
-use santilin\churros\widgets\grid\GridGroup;
 use santilin\churros\widgets\ChurrosAsset;
 
 class SimpleGridView extends \yii\grid\GridView

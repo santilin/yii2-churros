@@ -3,7 +3,6 @@ namespace santilin\churros\widgets;
 
 use Yii;
 use yii\helpers\{ArrayHelper,Html};
-use santilin\churros\ModelInfoTrait;
 use santilin\churros\helpers\FormHelper;
 
 class SearchInput extends \yii\bootstrap5\InputWidget

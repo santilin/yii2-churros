@@ -4,8 +4,6 @@ namespace santilin\churros\widgets;
 use Yii;
 use yii\helpers\{ArrayHelper,Html};
 use yii\bootstrap5\ActiveForm as Bs5ActiveForm;
-use santilin\churros\widgets\ActiveFormTrait;
-use santilin\churros\widgets\ChurrosAsset;
 
 // https://getbootstrap.com/docs/4.1/components/forms/
 

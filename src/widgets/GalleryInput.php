@@ -1,11 +1,7 @@
 <?php
 namespace santilin\churros\widgets;
 
-use Yii;
 use yii\helpers\Html;
-use yii\helpers\Url;
-use santilin\churros\helpers\AppHelper;
-use santilin\churros\widgets\GalleryShow;
 
 /**
  * A blend of FileInput and GalleryShow

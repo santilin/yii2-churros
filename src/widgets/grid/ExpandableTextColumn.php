@@ -2,7 +2,7 @@
 
 namespace santilin\churros\widgets\grid;
 
-use yii\helpers\{Html, Url, StringHelper, Markdown, HtmlPurifier};
+use yii\helpers\{Html, StringHelper, Markdown, HtmlPurifier};
 
 class ExpandableTextColumn extends DataColumn
 {

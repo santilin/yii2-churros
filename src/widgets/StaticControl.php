@@ -2,8 +2,7 @@
 
 namespace santilin\churros\widgets;
 
-use Yii;
-use yii\helpers\{ArrayHelper,Html};
+use yii\helpers\{Html};
 
 class StaticControl extends \yii\widgets\InputWidget
 {

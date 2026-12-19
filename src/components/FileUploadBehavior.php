@@ -10,7 +10,6 @@ use Yii;
 use yii\base\InvalidCallException;
 use yii\base\Model;
 use yii\db\ActiveRecord;
-use yii\db\BaseActiveRecord;
 use yii\helpers\ArrayHelper;
 use yii\helpers\FileHelper;
 use yii\helpers\VarDumper;

@@ -8,7 +8,7 @@
 namespace santilin\churros\console\controllers;
 use Yii;
 use yii\di\Instance;
-use yii\base\InvalidConfigException;
+use yii\base\{InvalidArgumentException, InvalidConfigException};
 use yii\db\Connection;
 use yii\helpers\ArrayHelper;
 use yii\console\Controller;
@@ -88,7 +88,7 @@ class DbController extends Controller
     public function beforeAction($action)
     {
         if (parent::beforeAction($action)) {
-			if (!in_array($this->format, self::FORMATS)) {
+			if (!in_array($this->format, self::FORMATS, true)) {
                 throw new InvalidConfigException("{$this->format}: formato desconocido. Elige uno de " . join(",",self::FORMATS));
 			}
 			$this->db = Instance::ensure($this->db, Connection::className());
@@ -100,15 +100,15 @@ class DbController extends Controller
     protected function getPhpValue($value, string $phptype)
     {
 		$phptype = str_replace(' (', '(', $phptype);
-		if (substr($phptype,0,3) == 'int' || substr($phptype,0,7) == 'tinyint'
-			|| substr($phptype,0,9) == 'mediumint'
-			|| substr($phptype,0,8) == 'smallint') {
+		if (substr($phptype,0,3) === 'int' || substr($phptype,0,7) === 'tinyint'
+			|| substr($phptype,0,9) === 'mediumint'
+			|| substr($phptype,0,8) === 'smallint') {
 			$phptype = 'integer';
-		} else if (substr($phptype,0,7) == 'decimal' || substr($phptype,0,5) == 'float') {
+		} else if (substr($phptype,0,7) === 'decimal' || substr($phptype,0,5) === 'float') {
 			$phptype = 'double';
-		} else if (substr($phptype,0,7) == 'varchar' || substr($phptype,0,6) == 'string'
-			|| substr($phptype,0,5) == 'char(' || substr($phptype,0,5) == 'enum('
-			|| substr($phptype,0,4) == 'set(') {
+		} else if (substr($phptype,0,7) === 'varchar' || substr($phptype,0,6) === 'string'
+			|| substr($phptype,0,5) === 'char(' || substr($phptype,0,5) === 'enum('
+			|| substr($phptype,0,4) === 'set(') {
 			$phptype = 'string';
 		}
 		switch($phptype) {
@@ -121,7 +121,7 @@ class DbController extends Controller
 			case 'bool':
 			case 'char':
 			case 'boolean':
-				if ($value === null && $phptype == 'boolean') {
+				if ($value === null && $phptype === 'boolean') {
 					return false;
 				} else if ($value === null) {
 					return "null";
@@ -139,13 +139,13 @@ class DbController extends Controller
 			case 'blob':
 			case 'mediumblob':
 			case 'text':
-				if ($value == null) {
+				if ($value === null) {
 					return "null";
 				} else {
 					return "'" . strtr($value, ["\\'" => "\\\\", "'" => "\\'"]) . "'";
 				}
 			case 'resource':
-				if ($value == null) {
+				if ($value === null) {
 					return "null";
 				} else {
 					return "'" . base64_encode($value) . "'";
@@ -162,10 +162,10 @@ class DbController extends Controller
      */
     public function actionDumpSchema(string $schemaName, array $tables = [])
     {
-		if ($this->format != 'seeder' && $this->format != 'fixture') {
+		if ($this->format !== 'seeder' && $this->format !== 'fixture') {
 			throw new InvalidConfigException("{$this->format}: formato no contemplado. Sólo se contempla 'seeder' y 'fixture'");
 		}
-		if ($this->format == 'seeder') {
+		if ($this->format === 'seeder') {
 			$preamble = $this->getPreamble('dump-schema', $schemaName,
 				count($tables) ? implode(',', $tables) : 'all-tables');
 			$runseeder = '';
@@ -180,8 +180,8 @@ class DbController extends Controller
 			// print_r($table_names);die;
 			$full_dump = $preamble;
 			foreach ($table_schemas as $tableSchema) {
-				if (!count($tables) || (count($tables) && in_array($tableSchema->name, $tables))) {
-					if ($tableSchema->name != 'migration') {
+				if (!count($tables) || (count($tables) && in_array($tableSchema->name, $tables, true))) {
+					if ($tableSchema->name !== 'migration') {
 						echo "Dumping {$tableSchema->fullName}\n";
 						$full_dump .= $this->dumpTable($tableSchema);
 						$class_name =str_replace('.', '_', $tableSchema->fullName);
@@ -218,7 +218,7 @@ EOF;
 			$tables = $this->db->schema->getTableSchemas($schemaName, true);
 			foreach ($tables as $tableSchema) {
 				$table_dump = '';
-				if ($tableSchema->name != 'migration') {
+				if ($tableSchema->name !== 'migration') {
 					echo "Dumping {$tableSchema->name}\n";
 					$table_dump .= $this->dumpTable($tableSchema);
 				}
@@ -250,13 +250,13 @@ EOF;
     {
 		$where = $this->where;
 		$tableSchema = $this->db->schema->getTableSchema($tableName, true /*refresh*/);
-		if ($tableSchema == null) {
+		if ($tableSchema === null) {
 			throw new \Exception("$tableName not found in database");
 		}
 		$preamble = $this->getPreamble('dump-table', $tableName, $tableSchema->schemaName);
 		if ($this->createFile) {
 			$write_file = true;
-			if ($this->format == 'seeder') {
+			if ($this->format === 'seeder') {
 				if (!is_dir(Yii::getAlias($this->seedersPath))) {
 					mkdir(Yii::getAlias($this->seedersPath), 0777, true);
 				}
@@ -293,7 +293,7 @@ EOF;
 		$tableName = str_replace('.','_', $tableName);
 		switch( $this->format) {
 		case 'seeder':
-			if ($inputfilename == null) {
+			if ($inputfilename === null) {
 				$inputfilename = Yii::getAlias($this->seedersPath) . "/{$tableName}Seeder.php";
 			}
 			require_once($inputfilename);
@@ -314,11 +314,12 @@ EOF;
 	 */
 	public function actionSeedSchema($inputfilename = null )
 	{
-		if ($inputfilename == null) {
+		if ($inputfilename === null) {
 			$inputfilename = Yii::getAlias($this->seedersPath) . "/SchemaSeeder.php";
 		}
 		require_once($inputfilename);
-		$s = new \SchemaSeeder;
+		$classname = pathinfo($inputfilename, PATHINFO_FILENAME);
+		$s = new $classname;
 		echo "Seeding schema from $inputfilename\n";
 		$s->run($this->db);
 	}
@@ -411,7 +412,7 @@ sql;
 				$sql .= " WHERE $where";
 			}
 		}
-		if ($this->count != 0) {
+		if ($this->count !== 0) {
 			$sql .= " LIMIT {$this->count}";
 		}
 		$raw_data = $this->db->createCommand($sql)->queryAll();
@@ -468,7 +469,7 @@ sql;
 				$sql .= " WHERE $where";
 			}
 		}
-		if ($this->count != 0) {
+		if ($this->count !== 0) {
 			$sql .= " LIMIT {$this->count}";
 		}
 		$raw_data = $this->db->createCommand($sql)->queryAll();
@@ -498,7 +499,7 @@ sql;
 		echo "Seeding $table_name\\n";
 		foreach( \$rows_$_table_name as \$row) {
 			foreach( \$this->columns as \$ck => \$cv) {
-				if (\$cv == '') {
+				if (\$cv === '') {
 					unset(\$row[\$ck]);
 					unset(\$this->columns[\$ck]);
 				}
@@ -513,9 +514,9 @@ EOF;
 		return $ret;
 	}
 
-	protected function getPreamble($command, $schema, $table = null)
+	protected function getPreamble($command, $schema, ?string $table = null)
 	{
-		if ($table == null) {
+		if ($table === null) {
 			$table = $schema;
 		}
 		$version = self::VERSION;

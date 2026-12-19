@@ -3,7 +3,6 @@ namespace santilin\churros\validators;
 
 use yii\validators\Validator;
 use Ramsey\Uuid\Uuid;
-use santilin\churros\models\ModelInfoTrait;
 
 class UuidValidator extends Validator
 {

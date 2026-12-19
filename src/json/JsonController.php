@@ -5,9 +5,8 @@ namespace santilin\churros\json;
 use Yii;
 use yii\helpers\{StringHelper,Url};
 use yii\filters\VerbFilter;
-use yii\web\{HttpException,NotFoundHttpException};
-use yii\base\{InvalidArgumentException,ErrorException};
-use santilin\churros\ControllerTrait;
+use yii\web\{NotFoundHttpException};
+use yii\base\{InvalidArgumentException};
 use santilin\churros\helpers\{AppHelper,FormHelper};
 
 /**
@@ -622,7 +621,7 @@ class JsonController extends \yii\web\Controller
 		if ($root_model_name !== null && $root_model_name !== '') {
 			$root_model_name = 'app\\models\\'. AppHelper::camelCase($root_model_name);
 		}
-		if ($this->_root_id === null) {
+		if ($this->_root_id !== null) {
 			$this->root_json_field = $req->post('root_jf')?:$req->get('root_jf')?:'json';
 			$this->root_model = $root_model_name::findOne($this->_root_id);
 			if ($this->root_model === null) {
@@ -742,5 +741,22 @@ class JsonController extends \yii\web\Controller
 		}
 		return $prefix;
 	}
+
+	// mainly for breadcrumbs
+	// Gets the whole request path, not this controllers path
+	public function getBaseRoute($model = null): string
+	{
+		$ret = '';
+		if ($this->module instanceof \yii\base\Application) {
+			$ret = '';
+		} else {
+			$ret = '/' . $this->module->getUniqueId();
+		}
+		if ($model) {
+			$ret .= '/' . $model->controllerName();
+		}
+		return $ret;
+	}
+
 
 }

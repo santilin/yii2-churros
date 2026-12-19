@@ -7,7 +7,6 @@
 
 namespace santilin\churros\json;
 
-use yii\helpers\ArrayHelper;
 use yii\data\ArrayDataProvider;
 
 class JsonDataProvider extends ArrayDataProvider

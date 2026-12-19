@@ -3,7 +3,7 @@
 namespace santilin\churros\helpers;
 
 use Yii;
-use yii\helpers\{ArrayHelper, Html, Json, StringHelper, Url};
+use yii\helpers\{ArrayHelper, Html, StringHelper, Url};
 use yii\base\{InvalidArgumentException, InvalidConfigException};
 use yii\bootstrap5\Modal;
 
@@ -60,6 +60,22 @@ class FormHelper
 
 	static public function extractFormName(array $views, int|string $_nv): string
 	{
+		if ($_nv === '' || $_nv === 'false') {
+			$_nv = 0;
+		}
+		if (is_numeric($_nv)) {
+			$_nv = (int) $_nv;
+		} elseif (is_string($_nv)) {
+			foreach ($views as $view_info) {
+				$view = $view_info[0];
+				if ($view === $_nv || AppHelper::lastWord($view, '/') === $_nv) {
+					$form_class = $view_info[2];
+					$form = new $form_class;
+					return $form->formName();
+				}
+			}
+			$_nv = 0;
+		}
 		if ($_nv > (count($views)-1)) {
 			$_nv = 0;
 		}
@@ -120,7 +136,9 @@ class FormHelper
 		if ($_nv === '' || $_nv === 'false') {
 			$_nv = 0;
 		}
-		if (is_string($_nv)) {
+		if (is_numeric($_nv)) {
+			$_nv = (int) $_nv;
+		} elseif (is_string($_nv)) {
 			foreach ($views as $view => $view_info) {
 				if ($view === $_nv || AppHelper::lastWord($view, '/') === $_nv) {
 					return $view_info;
@@ -146,7 +164,9 @@ class FormHelper
 		if ($_nv === '' || $_nv === 'false') {
 			$_nv = 0;
 		}
-		if (is_string($_nv)) {
+		if (is_numeric($_nv)) {
+			$_nv = (int) $_nv;
+		} elseif (is_string($_nv)) {
 			foreach ($views as $view => $view_info) {
 				if (is_numeric($view)) {
 					$view = $view_info[0];
@@ -156,7 +176,8 @@ class FormHelper
 				}
 			}
 			$_nv = 0;
-		} elseif ($_nv > (count($views)-1)) {
+		}
+		if ($_nv > (count($views)-1)) {
 			$_nv = 0;
 		}
 		foreach ($views as $kv => $view) {

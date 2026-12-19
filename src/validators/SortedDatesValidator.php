@@ -69,7 +69,7 @@ class SortedDatesValidator extends Validator
 			if ($this->skipOnError && $model->hasErrors($attribute)) {
 				continue;
 			}
-			$value = $model->getAttribute($attribute);
+			$value = $model->__get($attribute);
 			if ($this->isEmpty($value)) {
 				continue;
 			}
@@ -91,7 +91,7 @@ class SortedDatesValidator extends Validator
 						'label' => $model->getAttributeLabel($attribute),
 						'previous-label' => $model->getAttributeLabel($previous_attribute),
 						'date' => $this->formatValue($value),
-						'previous' => $this->formatValue($model->getAttribute($previous_attribute)),
+						'previous' => $this->formatValue($model->__get($previous_attribute)),
 					]);
 				return;
 			}

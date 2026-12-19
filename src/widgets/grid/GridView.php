@@ -8,9 +8,7 @@ namespace santilin\churros\widgets\grid;
 use Yii;
 use yii\helpers\{ArrayHelper,Html};
 use santilin\churros\helpers\FormHelper;
-use santilin\churros\widgets\grid\SimpleGridView;
 use santilin\churros\widgets\JSZipAsset;
-use yii\bootstrap5\ActiveForm;
 
 class GridView extends SimpleGridView
 {
@@ -377,13 +375,13 @@ CSS
 				];
 				if (($summaryContent = $this->summary) === null) {
 					if ($pageCount <= 1) {
-						if ($this->title !== null && $this->title === '') {
+						if ($this->title === null || $this->title === '') {
 							$summary = Yii::t('churros', "Showing <b>{totalCount, number}</b> {totalCount, plural, one{{item}} other{{items}}}.", $configSummary + $configItems);
 						} else {
 							$summary = Yii::t('churros', 'Showing <b>{totalCount, number}</b>', $configSummary + $configItems);
 						}
 					} else {
-						if ($this->title !== null && $this->title === '') {
+						if ($this->title === null || $this->title === '') {
 							$summary = Yii::t('churros', "Showing <b>{begin, number}-{end, number}</b> of <b>{totalCount, number}</b> {totalCount, plural, one{{item}} other{{items}}}.", $configSummary + $configItems);
 						} else {
 							$summary = Yii::t('churros', 'Showing <b>{begin, number}-{end, number}</b> of <b>{totalCount, number}</b>', $configSummary + $configItems);

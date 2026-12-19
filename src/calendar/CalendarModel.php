@@ -14,9 +14,10 @@ class CalendarModel extends \yii\base\Model
     public function fields()
     {
         $fields = parent::fields();
+        $values = $this->getAttributes();
         foreach ($fields as $field) {
             // If the attribute is not set don't return it in the response
-            if (is_null($this->$field)) {
+            if (is_null($values[$field] ?? null)) {
                 unset($fields[$field]);
             }
         }

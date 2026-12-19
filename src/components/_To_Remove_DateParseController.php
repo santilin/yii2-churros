@@ -42,7 +42,7 @@ class DateParseController extends Controller
         $date = DateControl::getTimestamp($displayDate, $dispFormat, $dispTimezone, $settings);
         if (empty($date) || !$date) {
             $value = '';
-        } elseif ($saveTimezone != null) {
+        } elseif ($saveTimezone !== null) {
             $value = $date->setTimezone(new DateTimeZone($saveTimezone))->format($saveFormat);
         } else {
             $value = $date->format($saveFormat);

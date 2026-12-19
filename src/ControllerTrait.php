@@ -3,7 +3,8 @@
 namespace santilin\churros;
 
 use Yii;
-use yii\helpers\{ArrayHelper,Html,StringHelper,Url};
+use yii\helpers\{StringHelper,Url};
+use yii\web\Request;
 use santilin\churros\helpers\{AppHelper, FormHelper};
 
 trait ControllerTrait
@@ -25,7 +26,7 @@ trait ControllerTrait
 		if (is_string($form_params['_form_relations'])) {
 			try {
 				$relations = json_decode($form_params['_form_relations'], JSON_OBJECT_AS_ARRAY | JSON_THROW_ON_ERROR);
-			} catch (JsonException $e) {
+			} catch (\JsonException $e) {
 				$relations = explode(',', $form_params['_form_relations']);
 			}
 		} else {
@@ -108,24 +109,6 @@ trait ControllerTrait
 			$valid = $model->validate($attribute_names) && $valid;
 		}
 		return $valid;
-	}
-
-	// mainly for breadcrumbs
-	// Gets the whole request path, not this controllers path
-	public function getBaseRoute($model = null): string
-	{
-		$ret = '';
-		if ($this->module instanceof \yii\base\Application) {
-			$ret = '';
-		} else if (static::$_prefix) {
-			$ret = '/' . static::$_prefix;
-		} else {
-			$ret = '/' . $this->module->getUniqueId();
-		}
-		if ($model) {
-			$ret .= '/' . $model->controllerName();
-		}
-		return $ret;
 	}
 
 	protected function getResultMessage(string $action_id): string
@@ -260,6 +243,9 @@ trait ControllerTrait
 				unset($models_hierarchy[$hierarchy_model_name]);
 				continue;
 			}
+			// plain property access, not Html::getAttributeValue(): that helper collapses a
+			// related ActiveRecord to its primary key (meant for form fields), but here the
+			// related model object itself is what walks the hierarchy up
 			if ($bread_model = $bread_model->$hierarchy_relation_name) {
 				$master_models[] = $bread_model;
 			} else {
