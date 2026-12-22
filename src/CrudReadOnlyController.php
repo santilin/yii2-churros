@@ -99,7 +99,7 @@ abstract class CrudReadOnlyController extends \yii\web\Controller
 		if ($master_model = $this->getMasterModel()) {
 			$relation_info = $searchModel->relationToModel($master_model);
 			$relation_name = "get" . ucfirst($relation_info['name']);
-			$relation = call_user_func($searchModel, $relation_name);
+			$relation = call_user_func([$searchModel, $relation_name]);
 			foreach ($relation->link as $left_field => $right_field) {
 				$params[$form_name][$right_field] = $master_model->getAttribute($left_field);
 				$searchModel->setAttribute($right_field, $master_model->getAttribute($left_field));

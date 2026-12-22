@@ -22,10 +22,10 @@ class FormHelper
 		'<>' => '<>',
 		'START' => 'Comienza por', 'NOT START' => 'No comienza por',
 		'LIKE' => 'Contiene', 'NOT LIKE' => 'No contiene',
-		'<=' => '<=',
-		'>=' => '>=',
-		'>' => '>',
-		'<' => '<',
+		'<=' => '&lt;=',
+		'>=' => '&gt;=',
+		'>' => '&gt;',
+		'<' => '&lt;',
 		'IN' => '∈', 'NOT IN' => '∉',
 	];
 	static public $extra_operators = [

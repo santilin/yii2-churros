@@ -3,19 +3,20 @@
 namespace santilin\churros\models;
 
 use yii\db\ActiveQuery;
+use santilin\churros\json\JsonModelQuery;
 
 trait ModelTrait
 {
 	/**
-	 * Applies one or more scopes to an ActiveQuery object, adding a default order if none set.
+	 * Applies one or more scopes to an ActiveQuery (or JsonModelQuery) object, adding a default order if none set.
 	 *
-	 * @param ActiveQuery $q The ActiveQuery object to apply scopes to.
+	 * @param ActiveQuery|JsonModelQuery $q The query object to apply scopes to.
 	 * @param string|array $scopes A single scope (as a string) or an array of scopes to apply.
 	 *                             Each scope can be a string (function name) or an array (function name with arguments).
-	 * @return ActiveQuery The modified ActiveQuery object with applied scopes.
+	 * @return ActiveQuery|JsonModelQuery The modified query object with applied scopes.
 	 *
 	 */
-	static public function applyScopes(ActiveQuery $q, string|array|null $scopes, bool $set_order_by = true): ActiveQuery
+	static public function applyScopes(ActiveQuery|JsonModelQuery $q, string|array|null $scopes, bool $set_order_by = true): ActiveQuery|JsonModelQuery
 	{
 		if (!empty($scopes)) {
 			$all_scopes = [];

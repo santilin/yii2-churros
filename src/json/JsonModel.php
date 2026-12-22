@@ -167,6 +167,30 @@ class JsonModel extends \yii\base\Model
         }
     }
 
+    /**
+     * Igual que loadRelatedModels() para una relación HasMany, pero envuelta en un
+     * JsonModelQuery (o en la clase *Query propia del modelo si existe), para dar acceso
+     * por método a scopes/orderBy/andWhere — igual que en ActiveRecord, donde la
+     * PROPIEDAD de una relación hasMany ($model->foo) devuelve un array ya cargado y el
+     * MÉTODO ($model->getFoo()) devuelve la ActiveQuery encadenable.
+     */
+    public function relatedModelsQuery(string $relation_name): JsonModelQuery
+    {
+        $rel_info = static::$relations[$relation_name];
+        $rel_model_class = $rel_info['modelClass'];
+        $related_models = $this->loadRelatedModels($relation_name);
+        // La clase *Query generada (si la hay) vive en el sub-namespace "comp",
+        // igual que para ActiveRecord: app\models\Foo -> app\models\comp\FooQuery
+        $ns_pos = strrpos($rel_model_class, '\\');
+        $query_class = ($ns_pos === false)
+            ? $rel_model_class . 'Query'
+            : substr($rel_model_class, 0, $ns_pos) . '\\comp\\' . substr($rel_model_class, $ns_pos + 1) . 'Query';
+        if (class_exists($query_class)) {
+            return new $query_class($related_models, $rel_model_class);
+        }
+        return new JsonModelQuery($related_models, $rel_model_class);
+    }
+
     public function locator(): string
     {
         return static::$_locator??'_id';
@@ -305,7 +329,7 @@ class JsonModel extends \yii\base\Model
         }
     }
 
-    public function setPrimaryKey($id = null)
+    public function setPrimaryKey(array|string|int|null $id = null)
     {
         $locator = static::$_locator ?? null;
         if ($id === null) {
